@@ -10,7 +10,7 @@ import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { RelatedTools } from "./RelatedTools";
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://mediaflow.local").replace(/\/$/, "");
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://fastmediadownload.local").replace(/\/$/, "");
 
 interface DownloaderLayoutProps {
   config: ToolPageConfig;
@@ -53,28 +53,28 @@ export function DownloaderLayout({ config }: DownloaderLayoutProps) {
       : null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--fg)]">
       <JsonLd data={breadcrumbJsonLd} />
       {faqJsonLd ? <JsonLd data={faqJsonLd} /> : null}
       <Header />
-      <main className="flex-1 bg-zinc-50/40 pb-12">
+      <main className="flex-1 bg-[var(--bg)] pb-12">
         <div className="mx-auto max-w-4xl px-4 pt-8 sm:px-6 sm:pt-12">
           {/* Breadcrumbs */}
-          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
-            <Link href="/" className="transition-colors hover:text-zinc-900">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--fg-muted)]">
+            <Link href="/" className="transition-colors hover:text-[var(--fg)]">
               Home
             </Link>
-            <ChevronRight className="h-3 w-3 text-zinc-400" />
+            <ChevronRight className="h-3 w-3 opacity-60" />
             <span>{PLATFORM_DISPLAY_NAMES[config.platform]}</span>
-            <ChevronRight className="h-3 w-3 text-zinc-400" />
-            <span className="font-medium text-zinc-800">{config.navLabel}</span>
+            <ChevronRight className="h-3 w-3 opacity-60" />
+            <span className="font-medium text-[var(--fg)]">{config.navLabel}</span>
           </nav>
 
           {/* Heading & SEO Intro */}
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">
+          <h1 className="mt-4 text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl">
             {config.title}
           </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-600 sm:text-base">
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--fg-muted)] sm:text-base">
             {config.intro}
           </p>
         </div>
@@ -88,14 +88,14 @@ export function DownloaderLayout({ config }: DownloaderLayoutProps) {
         {/* Page-specific FAQ */}
         {config.faqs.length > 0 ? (
           <section aria-label="Frequently asked questions" className="mx-auto mt-12 max-w-4xl px-4 sm:px-6">
-            <h2 className="text-lg font-semibold tracking-tight text-zinc-900">
+            <h2 className="text-lg font-semibold tracking-tight text-[var(--fg)]">
               Frequently Asked Questions
             </h2>
-            <div className="mt-4 divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white">
+            <div className="mt-4 divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
               {config.faqs.map((faq) => (
                 <div key={faq.question} className="p-5">
-                  <h3 className="text-sm font-semibold text-zinc-900">{faq.question}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">{faq.answer}</p>
+                  <h3 className="text-sm font-semibold text-[var(--fg)]">{faq.question}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--fg-muted)]">{faq.answer}</p>
                 </div>
               ))}
             </div>

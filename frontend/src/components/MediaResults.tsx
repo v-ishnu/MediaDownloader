@@ -215,7 +215,7 @@ export function MediaResults({ media, onReset }: MediaResultsProps) {
   return (
     <section
       aria-label="Inspection results"
-      className="mx-auto mt-8 max-w-4xl overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm"
+      className="mx-auto mt-8 max-w-4xl overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)] shadow-sm"
     >
       <div className="grid gap-6 p-5 sm:grid-cols-[260px_1fr] sm:p-6">
         {/* Thumbnail & metadata column */}

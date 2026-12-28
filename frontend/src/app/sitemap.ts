@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { TOOL_PAGES } from "@/lib/tool-pages";
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://mediaflow.local").replace(/\/$/, "");
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://fastmediadownload.local").replace(/\/$/, "");
 
 const POLICY_ROUTES = [
   "/about",

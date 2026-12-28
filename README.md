@@ -1,8 +1,8 @@
-# MediaFlow — Multi-Platform Video & Audio Downloader
+# fastmediadownload — Multi-Platform Video & Audio Downloader
 
 Public, zero-authentication media downloader supporting publicly accessible **YouTube**, **Facebook**, and **Instagram** links. Built with a **single unified Python FastAPI extraction backend** and a **Next.js + React + TypeScript + Tailwind CSS** frontend.
 
-> **Responsible use:** MediaFlow only processes publicly accessible media through permitted means. It does not support authentication cookies, private-content bypasses, DRM circumvention, or official platform API keys.
+> **Responsible use:** fastmediadownload only processes publicly accessible media through permitted means. It does not support authentication cookies, private-content bypasses, DRM circumvention, or official platform API keys.
 
 ## Architecture
 
@@ -63,11 +63,11 @@ Open `http://localhost:3000`. Next.js automatically rewrites `/api/*` to `http:/
 ## Ubuntu VPS Deployment (Nginx + systemd)
 
 1. Install system packages: `sudo apt install python3.12 python3.12-venv ffmpeg nginx nodejs npm`
-2. Place repo at `/opt/mediaflow`, configure `backend/.env`, create `.venv`, and install `requirements.txt`.
-3. Install `deploy/systemd/mediaflow-backend.service`, run `systemctl enable --now mediaflow-backend`.
+2. Place repo at `/opt/fastmediadownload`, configure `backend/.env`, create `.venv`, and install `requirements.txt`.
+3. Install `deploy/systemd/fastmediadownload-backend.service`, run `systemctl enable --now fastmediadownload-backend`.
    - Note: Keep `--workers 1` when using the default in-memory job store & rate limiter. Add Redis only if running multiple workers/replicas.
 4. Build and run the frontend (`npm run build && npm start` or via a systemd unit / PM2).
-5. Install `deploy/nginx/mediaflow.conf` into `/etc/nginx/sites-available/`, update `server_name`, enable TLS with Certbot, and reload Nginx.
+5. Install `deploy/nginx/fastmediadownload.conf` into `/etc/nginx/sites-available/`, update `server_name`, enable TLS with Certbot, and reload Nginx.
 
 ## Optional Docker Deployment
 

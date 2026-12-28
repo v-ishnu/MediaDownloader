@@ -79,7 +79,7 @@ async def fetch_and_store_thumbnail(
         async with httpx.AsyncClient(
             timeout=httpx.Timeout(10.0, connect=5.0),
             follow_redirects=False,
-            headers={"User-Agent": "Mozilla/5.0 (compatible; MediaFlow/1.0)"},
+            headers={"User-Agent": "Mozilla/5.0 (compatible; fastmediadownload/1.0)"},
         ) as client:
             for _ in range(max_redirects + 1):
                 validated_url, _host, _ips = await validate_public_url(

@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { PolicyLayout } from "@/components/PolicyLayout";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — MediaFlow",
+  title: "Privacy Policy — fastmediadownload",
   description:
-    "How MediaFlow handles submitted URLs, temporary files, rate limiting, and optional advertising cookies.",
+    "How fastmediadownload handles submitted URLs, temporary files, rate limiting, and optional advertising cookies.",
   alternates: { canonical: "/privacy-policy" },
 };
 
@@ -14,12 +14,12 @@ export default function PrivacyPolicyPage() {
     <PolicyLayout
       title="Privacy Policy"
       breadcrumb="Privacy Policy"
-      description="How MediaFlow processes requests, temporary files, and optional third-party services."
+      description="How fastmediadownload processes requests, temporary files, and optional third-party services."
     >
       <section className="space-y-2">
         <h2 className="text-base font-semibold text-zinc-900">1. No Accounts Required</h2>
         <p>
-          MediaFlow does not require account creation, login credentials, or personal profiles to
+          fastmediadownload does not require account creation, login credentials, or personal profiles to
           use the service. We do not request or collect social media passwords or cookies.
         </p>
       </section>

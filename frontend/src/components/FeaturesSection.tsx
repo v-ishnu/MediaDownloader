@@ -37,10 +37,10 @@ export function FeaturesSection() {
   return (
     <section id="features" className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
       <div className="max-w-xl">
-        <h2 className="text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl">
+        <h2 className="text-2xl font-semibold tracking-tight text-[var(--fg)] sm:text-3xl">
           Built for reliability &amp; privacy
         </h2>
-        <p className="mt-2 text-sm text-zinc-600 sm:text-base">
+        <p className="mt-2 text-sm text-[var(--fg-muted)] sm:text-base">
           Designed around clean single-backend architecture and strict resource controls.
         </p>
       </div>
@@ -49,12 +49,12 @@ export function FeaturesSection() {
         {FEATURES.map((feat) => {
           const Icon = feat.icon;
           return (
-            <div key={feat.title} className="rounded-2xl border border-zinc-200 bg-white p-5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-700">
+            <div key={feat.title} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--accent)]">
                 <Icon className="h-4 w-4" />
               </span>
-              <h3 className="mt-4 text-sm font-semibold text-zinc-900">{feat.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">{feat.description}</p>
+              <h3 className="mt-4 text-sm font-semibold text-[var(--fg)]">{feat.title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--fg-muted)]">{feat.description}</p>
             </div>
           );
         })}

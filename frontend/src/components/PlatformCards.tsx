@@ -53,10 +53,10 @@ export function PlatformCards() {
   return (
     <section id="platforms" className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
       <div className="max-w-xl">
-        <h2 className="text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl">
+        <h2 className="text-2xl font-semibold tracking-tight text-[var(--fg)] sm:text-3xl">
           Supported platforms
         </h2>
-        <p className="mt-2 text-sm text-zinc-600 sm:text-base">
+        <p className="mt-2 text-sm text-[var(--fg-muted)] sm:text-base">
           Powered by a single unified Python extraction engine with shared FFmpeg conversion.
         </p>
       </div>
@@ -65,13 +65,13 @@ export function PlatformCards() {
         {PLATFORMS.map((item) => (
           <div
             key={item.platform}
-            className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xs"
+            className="flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6"
           >
             <div>
               <PlatformBadge platform={item.platform} size="md" />
             </div>
-            <p className="mt-4 text-sm leading-relaxed text-zinc-600">{item.description}</p>
-            <ul className="mt-5 space-y-2.5 text-sm text-zinc-800">
+            <p className="mt-4 text-sm leading-relaxed text-[var(--fg-muted)]">{item.description}</p>
+            <ul className="mt-5 space-y-2.5 text-sm text-[var(--fg)]">
               {item.capabilities.map((cap) => (
                 <li key={cap} className="flex items-start gap-2">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />

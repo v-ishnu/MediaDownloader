@@ -158,7 +158,7 @@ export function ImageMediaResults({ media, onReset }: ImageMediaResultsProps) {
   return (
     <section
       aria-label="Image inspection results"
-      className="mx-auto mt-8 max-w-4xl overflow-hidden rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6"
+      className="mx-auto mt-8 max-w-4xl overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-[var(--fg)] shadow-sm sm:p-6"
     >
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">

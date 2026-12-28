@@ -42,7 +42,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "youtube-video-downloader",
     navLabel: "Video Downloader",
     title: "YouTube Video Downloader",
-    seoTitle: "YouTube Video Downloader — Download Public Videos | MediaFlow",
+    seoTitle: "YouTube Video Downloader — Download Public Videos | fastmediadownload",
     metaDescription:
       "Inspect and download publicly accessible YouTube videos in real available resolutions including MP4 and original formats. No account required.",
     intro:
@@ -56,7 +56,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
       {
         question: "What resolutions are supported?",
         answer:
-          "MediaFlow displays only the real resolutions reported by YouTube for that video, including HD and adaptive streams merged via FFmpeg when available.",
+          "fastmediadownload displays only the real resolutions reported by YouTube for that video, including HD and adaptive streams merged via FFmpeg when available.",
       },
       {
         question: "Do I need an account or browser extension?",
@@ -69,7 +69,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "youtube-shorts-downloader",
     navLabel: "Shorts Downloader",
     title: "YouTube Shorts Downloader",
-    seoTitle: "YouTube Shorts Downloader — Save Public Shorts | MediaFlow",
+    seoTitle: "YouTube Shorts Downloader — Save Public Shorts | fastmediadownload",
     metaDescription:
       "Download publicly accessible YouTube Shorts in vertical MP4 quality or extract audio to MP3. Fast, secure, no account needed.",
     intro:
@@ -95,7 +95,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "youtube-thumbnail-downloader",
     navLabel: "Thumbnail Downloader",
     title: "YouTube Thumbnail Downloader",
-    seoTitle: "YouTube Thumbnail Downloader — Save High-Res Thumbnails | MediaFlow",
+    seoTitle: "YouTube Thumbnail Downloader — Save High-Res Thumbnails | fastmediadownload",
     metaDescription:
       "Preview and download the highest available public thumbnail image from any YouTube video or Short without extra tools.",
     intro:
@@ -121,7 +121,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "youtube-to-mp3",
     navLabel: "YouTube to MP3",
     title: "YouTube to MP3 Converter",
-    seoTitle: "YouTube to MP3 Converter — Extract Audio via FFmpeg | MediaFlow",
+    seoTitle: "YouTube to MP3 Converter — Extract Audio via FFmpeg | fastmediadownload",
     metaDescription:
       "Convert publicly accessible YouTube videos and Shorts to MP3 audio using real source audio streams and FFmpeg.",
     intro:
@@ -134,7 +134,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     faqs: [
       {
         question: "How is the MP3 bitrate chosen?",
-        answer: "MediaFlow matches the best real source audio bitrate and avoids inflating beyond 320 kbps.",
+        answer: "fastmediadownload matches the best real source audio bitrate and avoids inflating beyond 320 kbps.",
       },
       {
         question: "Does this support YouTube Music links?",
@@ -147,7 +147,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "youtube-to-mp4",
     navLabel: "YouTube to MP4",
     title: "YouTube to MP4 Converter",
-    seoTitle: "YouTube to MP4 Converter — Save Public Videos as MP4 | MediaFlow",
+    seoTitle: "YouTube to MP4 Converter — Save Public Videos as MP4 | fastmediadownload",
     metaDescription:
       "Convert and download publicly accessible YouTube videos into standard MP4 files with merged audio and video streams.",
     intro:
@@ -161,7 +161,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
       {
         question: "Why do some HD formats say merged audio?",
         answer:
-          "YouTube serves high-resolution video and audio as separate streams. MediaFlow merges them safely into a single MP4 via FFmpeg.",
+          "YouTube serves high-resolution video and audio as separate streams. fastmediadownload merges them safely into a single MP4 via FFmpeg.",
       },
     ],
     relatedSlugs: ["youtube-video-downloader", "youtube-shorts-downloader", "youtube-to-mp3"],
@@ -172,7 +172,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "facebook-video-downloader",
     navLabel: "Video Downloader",
     title: "Facebook Video Downloader",
-    seoTitle: "Facebook Video Downloader — Download Public Videos | MediaFlow",
+    seoTitle: "Facebook Video Downloader — Download Public Videos | fastmediadownload",
     metaDescription:
       "Inspect and download publicly accessible Facebook videos and fb.watch links in MP4 or extract audio to MP3.",
     intro:
@@ -194,7 +194,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "facebook-reels-downloader",
     navLabel: "Reels Downloader",
     title: "Facebook Reels Downloader",
-    seoTitle: "Facebook Reels Downloader — Save Public Reels | MediaFlow",
+    seoTitle: "Facebook Reels Downloader — Save Public Reels | fastmediadownload",
     metaDescription:
       "Download publicly accessible Facebook Reels and /share/r/ links in MP4 format or extract MP3 audio.",
     intro:
@@ -216,11 +216,11 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "facebook-post-downloader",
     navLabel: "Post Downloader",
     title: "Facebook Post Downloader",
-    seoTitle: "Facebook Post Downloader — Inspect Public Posts | MediaFlow",
+    seoTitle: "Facebook Post Downloader — Inspect Public Posts | fastmediadownload",
     metaDescription:
       "Inspect publicly accessible Facebook posts and /share/p/ links to download exposed videos or images.",
     intro:
-      "Paste a public Facebook post or /share/p/ URL. MediaFlow checks for downloadable public video or image media without bypassing login walls.",
+      "Paste a public Facebook post or /share/p/ URL. fastmediadownload checks for downloadable public video or image media without bypassing login walls.",
     platform: "facebook",
     inputPlaceholder: "Paste Facebook post or /share/p/ URL here",
     buttonLabel: "Analyze Post",
@@ -230,7 +230,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
       {
         question: "Why do some /share/p/ posts return login required?",
         answer:
-          "Facebook gates many personal posts behind authentication. MediaFlow honestly reports login_required instead of bypassing access controls.",
+          "Facebook gates many personal posts behind authentication. fastmediadownload honestly reports login_required instead of bypassing access controls.",
       },
     ],
     relatedSlugs: ["facebook-video-downloader", "facebook-photo-downloader", "facebook-reels-downloader"],
@@ -239,7 +239,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "facebook-photo-downloader",
     navLabel: "Photo Downloader",
     title: "Facebook Photo Downloader",
-    seoTitle: "Facebook Photo Downloader — Save Public Images | MediaFlow",
+    seoTitle: "Facebook Photo Downloader — Save Public Images | fastmediadownload",
     metaDescription:
       "Download publicly accessible Facebook photos and photo albums while preserving original available image formats.",
     intro:
@@ -261,7 +261,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "facebook-profile-picture-downloader",
     navLabel: "Profile Picture",
     title: "Facebook Profile Picture Downloader",
-    seoTitle: "Facebook Profile Picture Downloader — Public Pages & Profiles | MediaFlow",
+    seoTitle: "Facebook Profile Picture Downloader — Public Pages & Profiles | fastmediadownload",
     metaDescription:
       "Extract and download publicly exposed Facebook page and profile pictures or cover photos where accessible without login.",
     intro:
@@ -275,7 +275,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
       {
         question: "Why are some personal Facebook profile pictures unavailable?",
         answer:
-          "Facebook often omits personal profile images from unauthenticated public HTML or requires login. MediaFlow never bypasses those restrictions.",
+          "Facebook often omits personal profile images from unauthenticated public HTML or requires login. fastmediadownload never bypasses those restrictions.",
       },
     ],
     relatedSlugs: ["facebook-photo-downloader", "instagram-profile-picture-downloader", "tiktok-profile-picture-downloader"],
@@ -284,7 +284,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "facebook-to-mp3",
     navLabel: "Facebook to MP3",
     title: "Facebook to MP3 Converter",
-    seoTitle: "Facebook to MP3 Converter — Extract Public Audio | MediaFlow",
+    seoTitle: "Facebook to MP3 Converter — Extract Public Audio | fastmediadownload",
     metaDescription:
       "Convert publicly accessible Facebook videos and Reels into MP3 audio using FFmpeg.",
     intro:
@@ -308,7 +308,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "instagram-reels-downloader",
     navLabel: "Reels Downloader",
     title: "Instagram Reels Downloader",
-    seoTitle: "Instagram Reels Downloader — Save Public Reels | MediaFlow",
+    seoTitle: "Instagram Reels Downloader — Save Public Reels | fastmediadownload",
     metaDescription:
       "Download publicly accessible Instagram Reels and /share/reel/ links in MP4 format or extract MP3 audio.",
     intro:
@@ -330,7 +330,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "instagram-video-downloader",
     navLabel: "Video Downloader",
     title: "Instagram Video Downloader",
-    seoTitle: "Instagram Video Downloader — Save Public Video Posts | MediaFlow",
+    seoTitle: "Instagram Video Downloader — Save Public Video Posts | fastmediadownload",
     metaDescription:
       "Inspect and download publicly accessible Instagram video posts, Reels, and IGTV videos in MP4 format.",
     intro:
@@ -344,7 +344,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
       {
         question: "What if a post only contains images?",
         answer:
-          "MediaFlow detects image-only posts automatically and displays image download options instead of failing with a video-format error.",
+          "fastmediadownload detects image-only posts automatically and displays image download options instead of failing with a video-format error.",
       },
     ],
     relatedSlugs: ["instagram-reels-downloader", "instagram-photo-downloader", "instagram-to-mp3"],
@@ -353,7 +353,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "instagram-photo-downloader",
     navLabel: "Photo Downloader",
     title: "Instagram Photo Downloader",
-    seoTitle: "Instagram Photo Downloader — Save Public Image Posts | MediaFlow",
+    seoTitle: "Instagram Photo Downloader — Save Public Image Posts | fastmediadownload",
     metaDescription:
       "Download publicly accessible single-photo Instagram posts in their highest available image format without FFmpeg re-encoding.",
     intro:
@@ -375,7 +375,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "instagram-carousel-downloader",
     navLabel: "Carousel Downloader",
     title: "Instagram Carousel Downloader",
-    seoTitle: "Instagram Carousel Downloader — Individual & ZIP Downloads | MediaFlow",
+    seoTitle: "Instagram Carousel Downloader — Individual & ZIP Downloads | fastmediadownload",
     metaDescription:
       "Extract publicly accessible Instagram carousel posts with individual previews, per-item downloads, and ZIP archive support.",
     intro:
@@ -397,11 +397,11 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "instagram-post-downloader",
     navLabel: "Post Downloader",
     title: "Instagram Post Downloader",
-    seoTitle: "Instagram Post Downloader — Photos, Carousels & Videos | MediaFlow",
+    seoTitle: "Instagram Post Downloader — Photos, Carousels & Videos | fastmediadownload",
     metaDescription:
       "Inspect and download publicly accessible Instagram /p/ posts — single photos, carousels, videos, and mixed media.",
     intro:
-      "Paste any public Instagram /p/ or /share/p/ URL. MediaFlow automatically detects whether it is a photo, carousel, or video post.",
+      "Paste any public Instagram /p/ or /share/p/ URL. fastmediadownload automatically detects whether it is a photo, carousel, or video post.",
     platform: "instagram",
     inputPlaceholder: "Paste Instagram post URL here",
     buttonLabel: "Analyze Post",
@@ -419,7 +419,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "instagram-profile-picture-downloader",
     navLabel: "Profile Picture",
     title: "Instagram Profile Picture Downloader",
-    seoTitle: "Instagram Profile Picture Downloader — Public Avatars | MediaFlow",
+    seoTitle: "Instagram Profile Picture Downloader — Public Avatars | fastmediadownload",
     metaDescription:
       "Download publicly accessible Instagram profile pictures in the best available resolution. No login or account needed.",
     intro:
@@ -433,7 +433,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
       {
         question: "Can I download a private Instagram profile picture?",
         answer:
-          "No. Private profiles are detected and return a clear privacy restriction message. MediaFlow never bypasses Instagram privacy controls.",
+          "No. Private profiles are detected and return a clear privacy restriction message. fastmediadownload never bypasses Instagram privacy controls.",
       },
       {
         question: "Does this download posts from the profile?",
@@ -446,7 +446,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "instagram-to-mp3",
     navLabel: "Instagram to MP3",
     title: "Instagram to MP3 Converter",
-    seoTitle: "Instagram to MP3 Converter — Extract Reel Audio | MediaFlow",
+    seoTitle: "Instagram to MP3 Converter — Extract Reel Audio | fastmediadownload",
     metaDescription:
       "Extract audio from publicly accessible Instagram Reels and video posts into MP3 format via FFmpeg.",
     intro:
@@ -470,7 +470,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "tiktok-video-downloader",
     navLabel: "Video Downloader",
     title: "TikTok Video Downloader",
-    seoTitle: "TikTok Video Downloader — Save Public Videos | MediaFlow",
+    seoTitle: "TikTok Video Downloader — Save Public Videos | fastmediadownload",
     metaDescription:
       "Inspect and download publicly accessible TikTok videos and short links (vm.tiktok.com, vt.tiktok.com) in MP4 format.",
     intro:
@@ -483,7 +483,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     faqs: [
       {
         question: "Are watermark-free videos guaranteed?",
-        answer: "MediaFlow only labels a stream watermark-free when the source metadata explicitly provides one.",
+        answer: "fastmediadownload only labels a stream watermark-free when the source metadata explicitly provides one.",
       },
     ],
     relatedSlugs: ["tiktok-to-mp3", "tiktok-photo-downloader", "tiktok-slideshow-downloader", "tiktok-profile-picture-downloader"],
@@ -492,7 +492,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "tiktok-photo-downloader",
     navLabel: "Photo Downloader",
     title: "TikTok Photo Downloader",
-    seoTitle: "TikTok Photo Downloader — Save Public Photo Posts | MediaFlow",
+    seoTitle: "TikTok Photo Downloader — Save Public Photo Posts | fastmediadownload",
     metaDescription:
       "Download publicly accessible TikTok photo-mode posts in their original accessible image format.",
     intro:
@@ -514,7 +514,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "tiktok-slideshow-downloader",
     navLabel: "Slideshow Downloader",
     title: "TikTok Slideshow Downloader",
-    seoTitle: "TikTok Slideshow Downloader — Individual & ZIP Images | MediaFlow",
+    seoTitle: "TikTok Slideshow Downloader — Individual & ZIP Images | fastmediadownload",
     metaDescription:
       "Download multi-image TikTok slideshows and photo carousels individually or all at once as a ZIP archive.",
     intro:
@@ -536,7 +536,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "tiktok-profile-picture-downloader",
     navLabel: "Profile Picture",
     title: "TikTok Profile Picture Downloader",
-    seoTitle: "TikTok Profile Picture Downloader — Creator Avatars | MediaFlow",
+    seoTitle: "TikTok Profile Picture Downloader — Creator Avatars | fastmediadownload",
     metaDescription:
       "Preview and download publicly accessible TikTok creator profile pictures in the largest available resolution.",
     intro:
@@ -558,7 +558,7 @@ export const TOOL_PAGES: ToolPageConfig[] = [
     slug: "tiktok-to-mp3",
     navLabel: "TikTok to MP3",
     title: "TikTok to MP3 Converter",
-    seoTitle: "TikTok to MP3 Converter — Extract Public Audio | MediaFlow",
+    seoTitle: "TikTok to MP3 Converter — Extract Public Audio | fastmediadownload",
     metaDescription:
       "Convert publicly accessible TikTok videos to MP3 audio using FFmpeg. Fast, simple, no account required.",
     intro:

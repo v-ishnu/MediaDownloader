@@ -11,12 +11,12 @@ import { PlatformCards } from "@/components/PlatformCards";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { AD_SLOTS } from "@/config/ads";
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://mediaflow.local").replace(/\/$/, "");
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://fastmediadownload.local").replace(/\/$/, "");
 
 export const metadata: Metadata = {
-  title: "MediaFlow — Online Video Downloader (YouTube, Facebook, Instagram, TikTok)",
+  title: "fastmediadownload — Online Video Downloader (YouTube, Facebook, Instagram, TikTok)",
   description:
-    "Use MediaFlow's free online video downloader to inspect and save publicly accessible videos, Reels, Shorts, photos, thumbnails, and MP3 audio. No account required.",
+    "Use fastmediadownload's free online video downloader to inspect and save publicly accessible videos, Reels, Shorts, photos, thumbnails, and MP3 audio. No account required.",
   alternates: { canonical: "/" },
 };
 
@@ -24,14 +24,14 @@ export default function HomePage() {
   const websiteJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "MediaFlow",
+    name: "fastmediadownload",
     url: `${SITE_URL}/`,
     description:
       "Online video and media utility for publicly accessible YouTube, Facebook, Instagram, and TikTok links.",
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--fg)]">
       <JsonLd data={websiteJsonLd} />
       <Header />
       <main className="flex-1">

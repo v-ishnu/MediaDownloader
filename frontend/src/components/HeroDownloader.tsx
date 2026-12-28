@@ -73,27 +73,27 @@ export function HeroDownloader() {
   };
 
   return (
-    <section id="top" className="relative overflow-hidden border-b border-zinc-200/70 bg-gradient-to-b from-zinc-50 via-white to-white">
+    <section id="top" className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--bg)]">
       <div className="mx-auto max-w-5xl px-4 pt-16 pb-16 sm:px-6 sm:pt-22 sm:pb-20">
         <div className="mx-auto max-w-2xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-600 shadow-2xs">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--fg-muted)]">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             YouTube · Facebook · Instagram · TikTok
           </div>
 
-          <h1 className="mt-6 text-4xl font-semibold tracking-tight text-zinc-950 sm:text-5xl">
+          <h1 className="mt-6 text-4xl font-semibold tracking-tight text-[var(--fg)] sm:text-5xl">
             Download public videos &amp; audio in seconds
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-zinc-600 sm:text-lg">
+          <p className="mt-4 text-base leading-relaxed text-[var(--fg-muted)] sm:text-lg">
             Paste any public link to inspect real available resolutions, extract MP3 audio, or save thumbnails — no login, no extensions, no clutter.
           </p>
         </div>
 
         {/* Universal URL input */}
         <form onSubmit={handleInspect} className="mx-auto mt-9 max-w-3xl" noValidate>
-          <div className="flex flex-col gap-2 rounded-2xl border border-zinc-200 bg-white p-2 shadow-sm transition-shadow focus-within:border-zinc-400 focus-within:shadow-md sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-xs transition-shadow focus-within:border-[var(--accent)] focus-within:shadow-sm sm:flex-row sm:items-center">
             <div className="flex flex-1 items-center gap-2.5 pl-2.5 pr-1">
-              <Link2 className="h-4 w-4 shrink-0 text-zinc-400" />
+              <Link2 className="h-4 w-4 shrink-0 text-[var(--fg-muted)]" />
               <input
                 ref={inputRef}
                 type="url"
@@ -105,14 +105,14 @@ export function HeroDownloader() {
                 }}
                 placeholder="Paste a YouTube, Facebook, Instagram, or TikTok URL..."
                 aria-label="Media URL"
-                className="w-full bg-transparent py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none sm:text-[15px]"
+                className="w-full bg-transparent py-2.5 text-sm text-[var(--fg)] placeholder:text-[var(--fg-muted)] focus:outline-none sm:text-[15px]"
               />
               {url ? (
                 <button
                   type="button"
                   onClick={handleClear}
                   aria-label="Clear URL"
-                  className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700"
+                  className="rounded-lg p-1.5 text-[var(--fg-muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--fg)]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -120,7 +120,7 @@ export function HeroDownloader() {
                 <button
                   type="button"
                   onClick={handlePaste}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1.5 text-xs font-medium text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]"
                 >
                   <ClipboardPaste className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Paste</span>
@@ -131,7 +131,7 @@ export function HeroDownloader() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-65 sm:shrink-0"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-65 sm:shrink-0"
             >
               {loading ? (
                 <>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { PolicyLayout } from "@/components/PolicyLayout";
 
 export const metadata: Metadata = {
-  title: "Contact Us — MediaFlow",
+  title: "Contact Us — fastmediadownload",
   description: "How to reach the site operator for support, feedback, or copyright inquiries.",
   alternates: { canonical: "/contact" },
 };
@@ -14,12 +14,12 @@ export default function ContactPage() {
     <PolicyLayout
       title="Contact Us"
       breadcrumb="Contact"
-      description="Questions, bug reports, or copyright inquiries regarding MediaFlow."
+      description="Questions, bug reports, or copyright inquiries regarding fastmediadownload."
     >
       <section className="space-y-2">
         <h2 className="text-base font-semibold text-zinc-900">General &amp; Copyright Inquiries</h2>
         <p>
-          MediaFlow does not host user-uploaded media libraries or store permanent copies of third-party
+          fastmediadownload does not host user-uploaded media libraries or store permanent copies of third-party
           content. All downloads are generated transiently on request and deleted automatically.
         </p>
         <p>

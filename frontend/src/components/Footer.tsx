@@ -4,12 +4,12 @@ import { TOOL_GROUPS } from "@/lib/tool-pages";
 
 export function Footer() {
   return (
-    <footer className="border-t border-zinc-200 bg-white">
+    <footer className="border-t border-[var(--border)] bg-[var(--surface)]">
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {TOOL_GROUPS.map((group) => (
             <div key={group.platform}>
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-900">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--fg)]">
                 {group.label}
               </h3>
               <ul className="mt-3 space-y-2">
@@ -17,7 +17,7 @@ export function Footer() {
                   <li key={tool.slug}>
                     <Link
                       href={`/${tool.slug}`}
-                      className="text-xs text-zinc-600 transition-colors hover:text-zinc-900"
+                      className="text-xs text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]"
                     >
                       {tool.navLabel}
                     </Link>
@@ -28,30 +28,30 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-10 flex flex-col gap-4 border-t border-zinc-200 pt-6 text-xs text-zinc-500">
+        <div className="mt-10 flex flex-col gap-4 border-t border-[var(--border)] pt-6 text-xs text-[var(--fg-muted)]">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Link href="/about" className="transition-colors hover:text-zinc-900">
+            <Link href="/about" className="transition-colors hover:text-[var(--fg)]">
               About Us
             </Link>
-            <Link href="/contact" className="transition-colors hover:text-zinc-900">
+            <Link href="/contact" className="transition-colors hover:text-[var(--fg)]">
               Contact
             </Link>
-            <Link href="/privacy-policy" className="transition-colors hover:text-zinc-900">
+            <Link href="/privacy-policy" className="transition-colors hover:text-[var(--fg)]">
               Privacy Policy
             </Link>
-            <Link href="/terms-of-service" className="transition-colors hover:text-zinc-900">
+            <Link href="/terms-of-service" className="transition-colors hover:text-[var(--fg)]">
               Terms of Service
             </Link>
-            <Link href="/copyright" className="transition-colors hover:text-zinc-900">
+            <Link href="/copyright" className="transition-colors hover:text-[var(--fg)]">
               Copyright / DMCA
             </Link>
-            <Link href="/disclaimer" className="transition-colors hover:text-zinc-900">
+            <Link href="/disclaimer" className="transition-colors hover:text-[var(--fg)]">
               Disclaimer
             </Link>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <p>
-              <span className="font-semibold text-zinc-800">MediaFlow</span> — Public media utility for YouTube, Facebook, Instagram, and TikTok.
+              <span className="font-semibold text-[var(--fg)]">fastmediadownload</span> — Public media utility for YouTube, Facebook, Instagram, and TikTok.
             </p>
             <p className="max-w-md sm:text-right">
               Only download content you have permission to save. Does not bypass DRM, private content, or platform access controls.

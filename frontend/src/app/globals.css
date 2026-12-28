@@ -1,11 +1,79 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens extracted from https://moreyonogames.com/ */
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f5f3ff;
+  --fg: #0f172a;
+  --fg-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #6d28d9;
+  --accent-hover: #7c3aed;
+  --brand-indigo: #060097;
+  --brand-magenta: #c10fff;
+  --brand-gold: #ffcd57;
+  --success: #10b981;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0b0d14;
+  --surface: #131622;
+  --surface-2: #1c2030;
+  --fg: #f1f5f9;
+  --fg-muted: #94a3b8;
+  --border: #282e42;
+  --accent: #8b5cf6;
+  --accent-hover: #7c3aed;
+  --brand-indigo: #6366f1;
+  --brand-magenta: #d946ef;
+  --brand-gold: #fbbf24;
+  --success: #10b981;
+  color-scheme: dark;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--fg);
   }
 
   body {
-    @apply bg-white text-zinc-900 antialiased;
+    font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+    background-color: var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-outfit), var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

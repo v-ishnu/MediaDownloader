@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { PolicyLayout } from "@/components/PolicyLayout";
 
 export const metadata: Metadata = {
-  title: "Copyright & DMCA Policy — MediaFlow",
+  title: "Copyright & DMCA Policy — fastmediadownload",
   description:
-    "MediaFlow respects intellectual property rights and does not host permanent copies of third-party media.",
+    "fastmediadownload respects intellectual property rights and does not host permanent copies of third-party media.",
   alternates: { canonical: "/copyright" },
 };
 
@@ -19,7 +19,7 @@ export default function CopyrightPage() {
       <section className="space-y-2">
         <h2 className="text-base font-semibold text-zinc-900">No Permanent Media Hosting</h2>
         <p>
-          MediaFlow does not host, archive, index, or redistribute copyrighted media libraries.
+          fastmediadownload does not host, archive, index, or redistribute copyrighted media libraries.
           Files requested by users are transiently processed from publicly accessible third-party
           URLs and automatically removed after expiry.
         </p>

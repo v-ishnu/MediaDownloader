@@ -21,23 +21,23 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="border-y border-zinc-200/70 bg-zinc-50/70">
+    <section id="how-it-works" className="border-y border-[var(--border)] bg-[var(--surface-2)]/60">
       <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="max-w-xl">
-          <h2 className="text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl">
+          <h2 className="text-2xl font-semibold tracking-tight text-[var(--fg)] sm:text-3xl">
             How it works
           </h2>
-          <p className="mt-2 text-sm text-zinc-600 sm:text-base">
+          <p className="mt-2 text-sm text-[var(--fg-muted)] sm:text-base">
             Three straightforward steps from link to saved file.
           </p>
         </div>
 
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {STEPS.map((item) => (
-            <div key={item.step} className="rounded-2xl border border-zinc-200/90 bg-white p-6">
-              <span className="font-mono text-xs font-semibold text-zinc-400">{item.step}</span>
-              <h3 className="mt-3 text-base font-semibold text-zinc-900">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-600">{item.description}</p>
+            <div key={item.step} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+              <span className="font-mono text-xs font-semibold text-[var(--accent)]">{item.step}</span>
+              <h3 className="mt-3 text-base font-semibold text-[var(--fg)]">{item.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">{item.description}</p>
             </div>
           ))}
         </div>

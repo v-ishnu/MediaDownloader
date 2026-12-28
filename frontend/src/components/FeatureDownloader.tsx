@@ -69,7 +69,7 @@ export function FeatureDownloader({ config }: FeatureDownloaderProps) {
       if (err instanceof ApiError) {
         setError(err.message);
       } else {
-        setError("Could not reach the MediaFlow backend. Please verify the API server is running.");
+        setError("Could not reach the fastmediadownload backend. Please verify the API server is running.");
       }
     } finally {
       setLoading(false);
@@ -85,11 +85,11 @@ export function FeatureDownloader({ config }: FeatureDownloaderProps) {
     <div className="mx-auto max-w-4xl px-4 sm:px-6">
       <form
         onSubmit={handleSubmit}
-        className="mt-6 rounded-2xl border border-zinc-200 bg-white p-2 shadow-sm transition-shadow focus-within:border-zinc-300 focus-within:shadow-md"
+        className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-xs transition-shadow focus-within:border-[var(--accent)] focus-within:shadow-sm"
       >
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative flex flex-1 items-center">
-            <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-zinc-400" />
+            <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-[var(--fg-muted)]" />
             <input
               ref={inputRef}
               type="url"
@@ -100,7 +100,7 @@ export function FeatureDownloader({ config }: FeatureDownloaderProps) {
               }}
               placeholder={config.inputPlaceholder}
               aria-label={config.title}
-              className="w-full rounded-xl bg-transparent py-3 pr-20 pl-10 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none sm:text-[15px]"
+              className="w-full rounded-xl bg-transparent py-3 pr-20 pl-10 text-sm text-[var(--fg)] placeholder:text-[var(--fg-muted)] focus:outline-none sm:text-[15px]"
               autoComplete="off"
               spellCheck={false}
             />
@@ -110,7 +110,7 @@ export function FeatureDownloader({ config }: FeatureDownloaderProps) {
                   type="button"
                   onClick={handleClear}
                   aria-label="Clear URL"
-                  className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700"
+                  className="rounded-lg p-1.5 text-[var(--fg-muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--fg)]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -118,7 +118,7 @@ export function FeatureDownloader({ config }: FeatureDownloaderProps) {
               <button
                 type="button"
                 onClick={handlePaste}
-                className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
+                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]"
               >
                 <ClipboardPaste className="h-3.5 w-3.5" />
                 Paste
@@ -129,7 +129,7 @@ export function FeatureDownloader({ config }: FeatureDownloaderProps) {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? (
               <>
@@ -145,7 +145,7 @@ export function FeatureDownloader({ config }: FeatureDownloaderProps) {
 
       {isWrongPlatform ? (
         <p className="mt-2.5 text-xs text-amber-700">
-          This looks like a {detected.label} URL, while this page is for {getPlatformLabel(config.platform)}. You can still submit it — MediaFlow will detect the platform automatically.
+          This looks like a {detected.label} URL, while this page is for {getPlatformLabel(config.platform)}. You can still submit it — fastmediadownload will detect the platform automatically.
         </p>
       ) : null}
 

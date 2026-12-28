@@ -17,7 +17,7 @@ class Settings(BaseSettings):
         case_sensitive=False,
     )
 
-    app_name: str = "MediaFlow Downloader API"
+    app_name: str = "fastmediadownload Downloader API"
     environment: str = "production"
     host: str = "0.0.0.0"
     port: int = 8000

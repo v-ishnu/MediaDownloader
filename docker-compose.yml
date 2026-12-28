@@ -3,7 +3,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: mediaflow-backend
+    container_name: fastmediadownload-backend
     restart: unless-stopped
     env_file:
       - ./backend/.env.example
@@ -12,7 +12,7 @@ services:
       TRUSTED_PROXIES: 127.0.0.1,::1,172.16.0.0/12
       ALLOWED_ORIGINS: http://localhost,http://localhost:3000
     volumes:
-      - mediaflow_temp:/app/temp
+      - fastmediadownload_temp:/app/temp
     expose:
       - "8000"
     security_opt:
@@ -24,7 +24,7 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: mediaflow-frontend
+    container_name: fastmediadownload-frontend
     restart: unless-stopped
     environment:
       BACKEND_INTERNAL_URL: http://backend:8000
@@ -38,7 +38,7 @@ services:
 
   nginx:
     image: nginx:1.27-alpine
-    container_name: mediaflow-nginx
+    container_name: fastmediadownload-nginx
     restart: unless-stopped
     ports:
       - "80:80"
@@ -49,4 +49,4 @@ services:
       - backend
 
 volumes:
-  mediaflow_temp:
+  fastmediadownload_temp:

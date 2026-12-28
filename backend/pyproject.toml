@@ -3,7 +3,7 @@ requires = ["setuptools>=75.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mediaflow-backend"
+name = "fastmediadownload-backend"
 version = "1.0.0"
 description = "Unified public multi-platform media extraction API built with FastAPI and yt-dlp."
 requires-python = ">=3.12"
