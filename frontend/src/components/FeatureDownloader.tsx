@@ -1,0 +1,204 @@
+"use client";
+
+import { FormEvent, useRef, useState } from "react";
+import { AlertCircle, ClipboardPaste, Download, Image as ImageIcon, Loader2, Search, X } from "lucide-react";
+
+import { ApiError, inspectMedia, resolveApiUrl } from "@/lib/api";
+import { detectPlatformFromInput, getPlatformLabel } from "@/lib/platform";
+import type { ToolPageConfig } from "@/lib/tool-pages";
+import type { InspectResponse } from "@/types/media";
+import { MediaResults } from "./MediaResults";
+
+interface FeatureDownloaderProps {
+  config: ToolPageConfig;
+}
+
+export function FeatureDownloader({ config }: FeatureDownloaderProps) {
+  const [url, setUrl] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<InspectResponse | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const detected = detectPlatformFromInput(url);
+  const isWrongPlatform = detected !== null && detected.platform !== config.platform;
+
+  const handlePaste = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        setUrl(text.trim());
+        setError(null);
+      }
+      inputRef.current?.focus();
+    } catch {
+      inputRef.current?.focus();
+    }
+  };
+
+  const handleClear = () => {
+    setUrl("");
+    setError(null);
+    setResult(null);
+    abortRef.current?.abort();
+    inputRef.current?.focus();
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const trimmed = url.trim();
+    if (!trimmed) {
+      setError(`Please paste a public ${getPlatformLabel(config.platform)} URL.`);
+      return;
+    }
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    setLoading(true);
+    setError(null);
+    setResult(null);
+
+    try {
+      const data = await inspectMedia(trimmed, controller.signal);
+      setResult(data);
+    } catch (err) {
+      if ((err as Error).name === "AbortError") return;
+      if (err instanceof ApiError) {
+        setError(err.message);
+      } else {
+        setError("Could not reach the MediaFlow backend. Please verify the API server is running.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const thumbnailSrc = result?.thumbnail?.url ? resolveApiUrl(result.thumbnail.url) : null;
+  const thumbnailDownloadSrc = thumbnailSrc
+    ? `${thumbnailSrc}${thumbnailSrc.includes("?") ? "&" : "?"}download=true`
+    : null;
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 sm:px-6">
+      <form
+        onSubmit={handleSubmit}
+        className="mt-6 rounded-2xl border border-zinc-200 bg-white p-2 shadow-sm transition-shadow focus-within:border-zinc-300 focus-within:shadow-md"
+      >
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="relative flex flex-1 items-center">
+            <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-zinc-400" />
+            <input
+              ref={inputRef}
+              type="url"
+              value={url}
+              onChange={(e) => {
+                setUrl(e.target.value);
+                if (error) setError(null);
+              }}
+              placeholder={config.inputPlaceholder}
+              aria-label={config.title}
+              className="w-full rounded-xl bg-transparent py-3 pr-20 pl-10 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none sm:text-[15px]"
+              autoComplete="off"
+              spellCheck={false}
+            />
+            <div className="absolute right-2 flex items-center gap-1">
+              {url ? (
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  aria-label="Clear URL"
+                  className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              ) : null}
+              <button
+                type="button"
+                onClick={handlePaste}
+                className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
+              >
+                <ClipboardPaste className="h-3.5 w-3.5" />
+                Paste
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Inspecting...</span>
+              </>
+            ) : (
+              <span>{config.buttonLabel}</span>
+            )}
+          </button>
+        </div>
+      </form>
+
+      {isWrongPlatform ? (
+        <p className="mt-2.5 text-xs text-amber-700">
+          This looks like a {detected.label} URL, while this page is for {getPlatformLabel(config.platform)}. You can still submit it — MediaFlow will detect the platform automatically.
+        </p>
+      ) : null}
+
+      {error ? (
+        <div
+          role="alert"
+          className="mt-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      ) : null}
+
+      {/* Thumbnail-only dedicated result view */}
+      {result && config.mode === "thumbnail" ? (
+        <section
+          aria-label="Thumbnail result"
+          className="mt-8 overflow-hidden rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6"
+        >
+          <h2 className="text-lg font-semibold text-zinc-900">{result.title}</h2>
+          <div className="mt-4 max-w-xl overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100">
+            {thumbnailSrc ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={thumbnailSrc} alt={result.title} className="w-full object-cover" />
+            ) : (
+              <div className="flex aspect-video items-center justify-center gap-2 text-sm text-zinc-400">
+                <ImageIcon className="h-6 w-6" />
+                <span>No thumbnail preview available</span>
+              </div>
+            )}
+          </div>
+          {result.thumbnail?.width && result.thumbnail?.height ? (
+            <p className="mt-2 text-xs text-zinc-500">
+              Resolution: {result.thumbnail.width}×{result.thumbnail.height}
+            </p>
+          ) : null}
+          {thumbnailDownloadSrc ? (
+            <a
+              href={thumbnailDownloadSrc}
+              download
+              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-zinc-800"
+            >
+              <Download className="h-4 w-4" />
+              Download Thumbnail
+            </a>
+          ) : null}
+        </section>
+      ) : null}
+
+      {/* Full reusable results component for video, audio, image, carousel, and profile picture */}
+      {result && config.mode !== "thumbnail" ? (
+        <MediaResults media={result} onReset={handleClear} />
+      ) : null}
+    </div>
+  );
+}

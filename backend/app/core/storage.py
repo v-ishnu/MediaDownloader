@@ -28,6 +28,7 @@ class StoredArtifact:
     expires_at: datetime
     job_dir: Optional[Path] = None
     downloads: int = 0
+    active_streams: int = 0
 
 
 class TempStorage:
@@ -160,15 +161,29 @@ class TempStorage:
                 raise MediaNotFoundError("Thumbnail file is no longer available.")
             return artifact
 
-    async def stream_file(self, path: Path, chunk_size: int = STREAM_CHUNK_SIZE) -> AsyncIterator[bytes]:
+    async def stream_file(
+        self,
+        path: Path,
+        chunk_size: int = STREAM_CHUNK_SIZE,
+        *,
+        artifact: Optional[StoredArtifact] = None,
+    ) -> AsyncIterator[bytes]:
         resolved = self._assert_inside(path, self.base_dir)
         loop = asyncio.get_running_loop()
-        with open(resolved, "rb") as fh:
-            while True:
-                chunk = await loop.run_in_executor(None, fh.read, chunk_size)
-                if not chunk:
-                    break
-                yield chunk
+        if artifact is not None:
+            async with self._lock:
+                artifact.active_streams += 1
+        try:
+            with open(resolved, "rb") as fh:
+                while True:
+                    chunk = await loop.run_in_executor(None, fh.read, chunk_size)
+                    if not chunk:
+                        break
+                    yield chunk
+        finally:
+            if artifact is not None:
+                async with self._lock:
+                    artifact.active_streams = max(0, artifact.active_streams - 1)
 
     def remove_job_dir(self, job_dir: Path) -> None:
         try:
@@ -196,6 +211,10 @@ class TempStorage:
 
         async with self._lock:
             for token, art in list(self._files.items()):
+                if art.active_streams > 0:
+                    if art.job_dir:
+                        active_job_dirs.add(art.job_dir.resolve())
+                    continue
                 if art.expires_at <= now or not art.file_path.exists():
                     to_delete.append(art)
                     self._files.pop(token, None)
@@ -203,6 +222,9 @@ class TempStorage:
                     active_job_dirs.add(art.job_dir.resolve())
 
             for token, art in list(self._thumbnails.items()):
+                if art.active_streams > 0:
+                    active_thumbs.add(art.file_path.resolve())
+                    continue
                 if art.expires_at <= now or not art.file_path.exists():
                     to_delete.append(art)
                     self._thumbnails.pop(token, None)

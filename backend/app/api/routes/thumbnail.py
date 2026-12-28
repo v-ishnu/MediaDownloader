@@ -31,7 +31,7 @@ async def get_thumbnail(
         "X-Content-Type-Options": "nosniff",
     }
     return StreamingResponse(
-        storage.stream_file(artifact.file_path),
+        storage.stream_file(artifact.file_path, artifact=artifact),
         media_type=artifact.mime_type,
         headers=headers,
     )

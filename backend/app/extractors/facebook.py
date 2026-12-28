@@ -210,9 +210,17 @@ class FacebookExtractor(BasePlatformExtractor):
                 )
 
             if not avatar_url and not cover_url:
-                raise AccessRestrictedError(
-                    "Facebook did not expose a publicly accessible profile picture or cover photo for this URL. "
-                    "The page or profile may be private or require logging in."
+                low_html = html_text.lower()
+                if "/login" in low_html or "login_form" in low_html or "you must log in" in low_html:
+                    raise ExtractionError(
+                        "Facebook requires logging in to view this profile. Only publicly accessible content is supported.",
+                        status_code=403,
+                        code="login_required",
+                    )
+                raise ExtractionError(
+                    "Facebook returned HTTP 200 but did not expose a publicly accessible profile picture or cover photo without authentication.",
+                    status_code=502,
+                    code="profile_picture_unavailable",
                 )
 
             assets: List[ImageAsset] = []
@@ -267,10 +275,28 @@ class FacebookExtractor(BasePlatformExtractor):
         if detected in {ContentType.ALBUM, ContentType.POST}:
             for match in _FB_CDN_IMG_RE.finditer(html_text):
                 fb_urls.append(self._unescape_fb_url(match.group(0)))
-        deduped = dedupe_image_urls(fb_urls)
+        deduped = [
+            u
+            for u in dedupe_image_urls(fb_urls)
+            if "lookaside.fbsbx.com/lookaside/crawler/" not in u.lower()
+        ]
         if not deduped:
+            low_html = html_text.lower()
+            if "login_form" in low_html or "you must log in" in low_html or "/login/" in low_html:
+                raise ExtractionError(
+                    "Facebook requires logging in to view this post. Only publicly accessible content is supported.",
+                    status_code=403,
+                    code="login_required",
+                )
+            if "this content isn't available" in low_html or "content isn&#039;t available" in low_html:
+                raise ExtractionError(
+                    "This Facebook post is restricted or not publicly accessible without authentication.",
+                    status_code=403,
+                    code="restricted_content",
+                )
             raise ExtractionError(
-                "Facebook did not expose any publicly accessible images or video streams for this URL without authentication.",
+                "Facebook did not expose any publicly downloadable image or video streams for this URL without authentication. "
+                "The upstream response only contained a non-image HTML interstitial or omitted media URLs.",
                 status_code=502,
                 code="extraction_failed",
             )
