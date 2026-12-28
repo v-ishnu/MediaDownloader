@@ -1,8 +1,19 @@
-export type Platform = "youtube" | "facebook" | "instagram";
+export type Platform = "youtube" | "facebook" | "instagram" | "tiktok";
 
-export type ContentType = "video" | "shorts" | "reel" | "post" | "audio" | "image";
+export type ContentType =
+  | "video"
+  | "shorts"
+  | "reel"
+  | "post"
+  | "audio"
+  | "image"
+  | "carousel"
+  | "album"
+  | "profile"
+  | "profile_picture"
+  | "cover_photo";
 
-export type ConversionType = "original" | "mp4" | "mp3";
+export type ConversionType = "original" | "mp4" | "mp3" | "zip";
 
 export type JobStatus =
   | "queued"
@@ -63,6 +74,46 @@ export interface ThumbnailInfo {
   height: number | null;
 }
 
+export interface ImageAsset {
+  index: number;
+  media_id: string | null;
+  url: string;
+  preview_url: string | null;
+  preview_token: string | null;
+  filename: string;
+  ext: string;
+  mime_type: string | null;
+  width: number | null;
+  height: number | null;
+  filesize_bytes: number | null;
+  is_profile_picture: boolean;
+  is_cover_photo: boolean;
+  resolution_note: string | null;
+}
+
+export interface ProfileInfo {
+  username: string | null;
+  display_name: string | null;
+  profile_url: string;
+  avatar: ImageAsset | null;
+  cover_photo: ImageAsset | null;
+  resolution_note: string | null;
+}
+
+export interface CarouselItem {
+  index: number;
+  media_id: string | null;
+  title: string;
+  content_type: ContentType;
+  duration_seconds: number | null;
+  thumbnail: ThumbnailInfo | null;
+  formats: MediaFormat[];
+  resolutions: ResolutionOption[];
+  audio_options: AudioOption[];
+  available_conversions: ConversionType[];
+  is_image_only: boolean;
+}
+
 export interface InspectResponse {
   platform: Platform;
   content_type: ContentType;
@@ -77,6 +128,14 @@ export interface InspectResponse {
   audio_options: AudioOption[];
   available_conversions: ConversionType[];
   is_image_only: boolean;
+  is_carousel?: boolean;
+  media_items?: CarouselItem[];
+  image_count?: number;
+  images?: ImageAsset[];
+  profile?: ProfileInfo | null;
+  caption?: string | null;
+  supports_zip?: boolean;
+  watermark_free?: boolean | null;
   warnings: string[];
 }
 

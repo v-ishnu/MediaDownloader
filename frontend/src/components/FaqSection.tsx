@@ -27,7 +27,12 @@ const FAQS = [
   {
     question: "Can I extract just the audio as MP3?",
     answer:
-      "Yes. When the source provides an audio stream, you can select the MP3 Audio tab to convert it with FFmpeg and stream the resulting MP3 file.",
+      "Yes. When the source provides an accessible audio or video stream (such as YouTube videos, Facebook Reels, Instagram Reels, or TikTok videos), choose the MP3 Audio tab to convert it with FFmpeg. Standalone Instagram audio-page URLs (/reels/audio/...) do not expose downloadable media directly.",
+  },
+  {
+    question: "Are TikTok photo posts and image-only posts supported?",
+    answer:
+      "MediaFlow only shows downloadable options when the extraction engine can legitimately access the underlying media. Public TikTok videos and short links are supported; photo slideshows, static image-only Facebook posts, and login-gated Instagram items may be unavailable.",
   },
 ];
 

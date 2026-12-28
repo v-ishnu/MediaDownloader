@@ -23,7 +23,7 @@ export function HeroDownloader() {
     e.preventDefault();
     const trimmed = url.trim();
     if (!trimmed) {
-      setError("Paste a public YouTube, Facebook, or Instagram URL first.");
+      setError("Paste a public YouTube, Facebook, Instagram, or TikTok URL first.");
       inputRef.current?.focus();
       return;
     }
@@ -78,7 +78,7 @@ export function HeroDownloader() {
         <div className="mx-auto max-w-2xl text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-600 shadow-2xs">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            YouTube · Facebook · Instagram
+            YouTube · Facebook · Instagram · TikTok
           </div>
 
           <h1 className="mt-6 text-4xl font-semibold tracking-tight text-zinc-950 sm:text-5xl">
@@ -103,7 +103,7 @@ export function HeroDownloader() {
                   setUrl(e.target.value);
                   if (error) setError(null);
                 }}
-                placeholder="Paste a YouTube, Facebook, or Instagram URL..."
+                placeholder="Paste a YouTube, Facebook, Instagram, or TikTok URL..."
                 aria-label="Media URL"
                 className="w-full bg-transparent py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none sm:text-[15px]"
               />
@@ -156,7 +156,7 @@ export function HeroDownloader() {
               </div>
             ) : url.trim().length > 8 ? (
               <p className="text-xs text-amber-700">
-                Supported domains: youtube.com, youtu.be, facebook.com, fb.watch, instagram.com
+                Supported domains: youtube.com, youtu.be, facebook.com, fb.watch, instagram.com, tiktok.com, vm.tiktok.com, vt.tiktok.com
               </p>
             ) : (
               <p className="text-xs text-zinc-400">

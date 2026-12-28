@@ -64,6 +64,8 @@ export async function startMediaDownload(params: {
   url: string;
   format_id?: string | null;
   conversion: ConversionType;
+  item_index?: number | null;
+  image_role?: "avatar" | "cover" | null;
 }): Promise<DownloadCreatedResponse> {
   const resp = await fetch(resolveApiUrl("/api/media/download"), {
     method: "POST",

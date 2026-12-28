@@ -4,13 +4,13 @@ import asyncio
 import importlib.util
 import logging
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from app.core.errors import AccessRestrictedError, AppError, ExtractionError, FileTooLargeError
 from app.core.url_detector import detect_content_type
-from app.schemas.media import ContentType, Platform
+from app.schemas.media import ContentType, ImageAsset, Platform, ProfileInfo
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +28,21 @@ class ExtractedInfo:
     duration_seconds: Optional[float]
     raw_info: Dict[str, Any]
     is_live: bool = False
+    entries: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class ExtractedImageCollection:
+    platform: Platform
+    content_type: ContentType
+    source_url: str
+    media_id: Optional[str]
+    title: str
+    uploader: Optional[str] = None
+    caption: Optional[str] = None
+    images: List[ImageAsset] = field(default_factory=list)
+    profile: Optional[ProfileInfo] = None
+    warnings: List[str] = field(default_factory=list)
 
 
 class _YtdlpLogger:
@@ -59,6 +74,7 @@ class BasePlatformExtractor(ABC):
     """
 
     platform: Platform
+    allow_multiple_entries: bool = False
 
     def __init__(
         self,
@@ -96,6 +112,21 @@ class BasePlatformExtractor(ABC):
     def normalize_url(self, url: str) -> str:
         """Hook for platform-specific canonical URL normalization."""
         return url
+
+    async def resolve_url(self, url: str, timeout: int = 10) -> str:
+        """
+        Optional hook for safely resolving permitted public short/share redirects.
+        Defaults to normalize_url so existing extractors (including YouTube) are unchanged.
+        """
+        return self.normalize_url(url)
+
+    async def extract_images(self, url: str, timeout: int = 15) -> Optional[ExtractedImageCollection]:
+        """
+        Optional hook for platforms that support public image posts, carousels,
+        albums, profile pictures, or cover photos via HTTP streaming/metadata.
+        Returns None when the URL should use the standard yt-dlp video/audio path.
+        """
+        return None
 
     def detect_content_type(self, url: str, info: Optional[Dict[str, Any]] = None) -> ContentType:
         return detect_content_type(self.platform, url)
@@ -222,9 +253,12 @@ class BasePlatformExtractor(ABC):
             ) from exc
         return yt_dlp
 
-    def _extract_sync(self, url: str, timeout: int) -> Dict[str, Any]:
+    def _extract_sync(self, url: str, timeout: int) -> tuple[Dict[str, Any], List[Dict[str, Any]]]:
         yt_dlp = self._import_yt_dlp()
         opts = self._base_ydl_opts(socket_timeout=min(timeout, 25))
+        if self.allow_multiple_entries:
+            opts["noplaylist"] = False
+            opts.pop("playlist_items", None)
         try:
             with yt_dlp.YoutubeDL(opts) as ydl:
                 info = ydl.extract_info(url, download=False)
@@ -235,11 +269,15 @@ class BasePlatformExtractor(ABC):
         if not info:
             raise ExtractionError("No publicly accessible media metadata was returned for this URL.")
 
-        # If a playlist/carousel wrapper is returned, safely pick the first public entry
+        all_entries: List[Dict[str, Any]] = []
+        # If a playlist/carousel wrapper is returned, keep all valid entries only when
+        # the adapter explicitly opts in; otherwise pick the first entry (YouTube default).
         if info.get("_type") == "playlist":
             entries = [e for e in (info.get("entries") or []) if isinstance(e, dict)]
             if not entries:
                 raise ExtractionError("No publicly accessible media items were found at this URL.")
+            if self.allow_multiple_entries:
+                all_entries = entries
             info = entries[0]
 
         if info.get("is_live"):
@@ -261,12 +299,12 @@ class BasePlatformExtractor(ABC):
             except (TypeError, ValueError):
                 pass
 
-        return info
+        return info, all_entries
 
     async def extract_info(self, url: str, timeout: int) -> ExtractedInfo:
         normalized = self.normalize_url(url)
         try:
-            raw = await asyncio.wait_for(
+            raw, entries = await asyncio.wait_for(
                 asyncio.to_thread(self._extract_sync, normalized, timeout),
                 timeout=timeout + 5,
             )
@@ -278,6 +316,8 @@ class BasePlatformExtractor(ABC):
             ) from exc
 
         content_type = self.detect_content_type(normalized, raw)
+        if len(entries) > 1:
+            content_type = ContentType.CAROUSEL
         duration = raw.get("duration")
         try:
             duration_val = float(duration) if duration is not None else None
@@ -294,6 +334,7 @@ class BasePlatformExtractor(ABC):
             duration_seconds=duration_val,
             raw_info=raw,
             is_live=bool(raw.get("is_live")),
+            entries=entries,
         )
 
     def _download_sync(
@@ -304,6 +345,7 @@ class BasePlatformExtractor(ABC):
         output_template: str,
         timeout: int,
         progress_cb: Optional[ProgressCallback] = None,
+        item_index: Optional[int] = None,
     ) -> Path:
         yt_dlp = self._import_yt_dlp()
 
@@ -334,6 +376,9 @@ class BasePlatformExtractor(ABC):
                 "updatetime": False,
             }
         )
+        if item_index is not None:
+            opts["noplaylist"] = False
+            opts["playlist_items"] = str(item_index + 1)
         # Keep video+audio merge inside our explicit FFmpeg wrapper when possible,
         # or let yt-dlp produce a single mkv/mp4 only if user requested combined format.
         if "+" in format_selector:
@@ -345,7 +390,10 @@ class BasePlatformExtractor(ABC):
                 info = ydl.extract_info(url, download=True)
                 if info and info.get("_type") == "playlist":
                     entries = [e for e in (info.get("entries") or []) if isinstance(e, dict)]
-                    info = entries[0] if entries else None
+                    if item_index is not None and entries:
+                        info = entries[0]
+                    else:
+                        info = entries[0] if entries else None
                 if info:
                     expected = Path(ydl.prepare_filename(info))
                     if expected.is_file():
@@ -373,6 +421,7 @@ class BasePlatformExtractor(ABC):
         *,
         timeout: int,
         progress_cb: Optional[ProgressCallback] = None,
+        item_index: Optional[int] = None,
     ) -> Path:
         normalized = self.normalize_url(url)
         try:
@@ -385,6 +434,7 @@ class BasePlatformExtractor(ABC):
                     output_template,
                     timeout,
                     progress_cb,
+                    item_index,
                 ),
                 timeout=timeout + 10,
             )

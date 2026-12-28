@@ -11,7 +11,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "MediaFlow — Multi-Platform Video & Audio Downloader",
   description:
-    "Inspect and download publicly accessible YouTube, Facebook, and Instagram videos, Reels, Shorts, thumbnails, and MP3 audio. No account required.",
+    "Inspect and download publicly accessible YouTube, Facebook, Instagram, and TikTok videos, Reels, Shorts, thumbnails, and MP3 audio. No account required.",
 };
 
 export default function RootLayout({

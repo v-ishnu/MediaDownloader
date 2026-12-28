@@ -17,6 +17,8 @@ async def start_download(payload: DownloadRequest, request: Request) -> Download
         payload.url,
         format_id=payload.format_id,
         conversion=payload.conversion,
+        item_index=payload.item_index,
+        image_role=payload.image_role,
     )
 
 

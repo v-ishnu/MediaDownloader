@@ -26,6 +26,12 @@ const STYLES: Record<Platform, { bg: string; text: string; dot: string; border: 
     dot: "bg-fuchsia-600",
     border: "border-fuchsia-200/80",
   },
+  tiktok: {
+    bg: "bg-zinc-100",
+    text: "text-zinc-900",
+    dot: "bg-cyan-500",
+    border: "border-zinc-300/80",
+  },
 };
 
 export function PlatformBadge({ platform, suffix, size = "sm" }: PlatformBadgeProps) {

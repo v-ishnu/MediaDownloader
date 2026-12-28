@@ -33,6 +33,14 @@ const INSTAGRAM_HOSTS = new Set([
   "m.instagram.com",
 ]);
 
+const TIKTOK_HOSTS = new Set([
+  "tiktok.com",
+  "www.tiktok.com",
+  "m.tiktok.com",
+  "vm.tiktok.com",
+  "vt.tiktok.com",
+]);
+
 export function detectPlatformFromInput(raw: string): DetectedClientPlatform | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
@@ -85,12 +93,61 @@ export function detectPlatformFromInput(raw: string): DetectedClientPlatform | n
         contentLabel: "Reel",
       };
     }
-    if (path.includes("/posts/") || path.includes("/photo") || path.startsWith("/share/p/")) {
+    if (path.includes("/cover")) {
+      return {
+        platform: "facebook",
+        contentType: "cover_photo",
+        label: "Facebook",
+        contentLabel: "Cover Photo",
+      };
+    }
+    if (path.includes("/picture")) {
+      return {
+        platform: "facebook",
+        contentType: "profile_picture",
+        label: "Facebook",
+        contentLabel: "Profile Picture",
+      };
+    }
+    if (path.startsWith("/media/set") || /\/albums?\/\d+/.test(path) || /\/[^/]+\/photos\/?$/.test(path)) {
+      return {
+        platform: "facebook",
+        contentType: "album",
+        label: "Facebook",
+        contentLabel: "Photo Album",
+      };
+    }
+    if (path.startsWith("/photo") || path.includes("/photos/")) {
+      return {
+        platform: "facebook",
+        contentType: "image",
+        label: "Facebook",
+        contentLabel: "Image",
+      };
+    }
+    if (path.includes("/posts/") || path.startsWith("/share/p/")) {
       return {
         platform: "facebook",
         contentType: "post",
         label: "Facebook",
         contentLabel: "Post",
+      };
+    }
+    if (path === "/profile.php" && parsed.searchParams.has("id")) {
+      return {
+        platform: "facebook",
+        contentType: "profile",
+        label: "Facebook",
+        contentLabel: "Profile",
+      };
+    }
+    const fbSeg = path.match(/^\/([a-z0-9._-]{2,100})\/?$/i);
+    if (fbSeg && !["watch", "reel", "reels", "photo", "photos", "share", "login", "help", "marketplace", "groups", "events", "gaming", "pages", "stories"].includes(fbSeg[1].toLowerCase())) {
+      return {
+        platform: "facebook",
+        contentType: "profile",
+        label: "Facebook",
+        contentLabel: "Profile",
       };
     }
     return {
@@ -107,10 +164,10 @@ export function detectPlatformFromInput(raw: string): DetectedClientPlatform | n
         platform: "instagram",
         contentType: "audio",
         label: "Instagram",
-        contentLabel: "Audio",
+        contentLabel: "Audio Page",
       };
     }
-    if (path.startsWith("/reel/") || path.startsWith("/reels/")) {
+    if (path.startsWith("/reel/") || path.startsWith("/reels/") || path.startsWith("/share/reel/")) {
       return {
         platform: "instagram",
         contentType: "reel",
@@ -118,7 +175,7 @@ export function detectPlatformFromInput(raw: string): DetectedClientPlatform | n
         contentLabel: "Reel",
       };
     }
-    if (path.startsWith("/p/")) {
+    if (path.startsWith("/p/") || path.startsWith("/share/p/")) {
       return {
         platform: "instagram",
         contentType: "post",
@@ -126,11 +183,53 @@ export function detectPlatformFromInput(raw: string): DetectedClientPlatform | n
         contentLabel: "Post",
       };
     }
+    const igSeg = path.match(/^\/([a-z0-9._]{1,64})\/?$/i);
+    if (igSeg && !["p", "reel", "reels", "tv", "share", "stories", "explore", "accounts", "direct", "about", "help", "login"].includes(igSeg[1].toLowerCase())) {
+      return {
+        platform: "instagram",
+        contentType: "profile",
+        label: "Instagram",
+        contentLabel: "Profile",
+      };
+    }
     return {
       platform: "instagram",
       contentType: "post",
       label: "Instagram",
       contentLabel: "Media",
+    };
+  }
+
+  if (TIKTOK_HOSTS.has(host)) {
+    if (path.includes("/photo/")) {
+      return {
+        platform: "tiktok",
+        contentType: "image",
+        label: "TikTok",
+        contentLabel: "Photo Post",
+      };
+    }
+    if (path.startsWith("/music/")) {
+      return {
+        platform: "tiktok",
+        contentType: "audio",
+        label: "TikTok",
+        contentLabel: "Audio",
+      };
+    }
+    if (/^\/@[a-z0-9._]{1,64}\/?$/i.test(path)) {
+      return {
+        platform: "tiktok",
+        contentType: "profile",
+        label: "TikTok",
+        contentLabel: "Profile",
+      };
+    }
+    return {
+      platform: "tiktok",
+      contentType: "video",
+      label: "TikTok",
+      contentLabel: "Video",
     };
   }
 
@@ -145,6 +244,8 @@ export function getPlatformLabel(platform: Platform): string {
       return "Facebook";
     case "instagram":
       return "Instagram";
+    case "tiktok":
+      return "TikTok";
   }
 }
 
@@ -162,5 +263,15 @@ export function getContentTypeLabel(contentType: ContentType): string {
       return "Audio";
     case "image":
       return "Image";
+    case "carousel":
+      return "Carousel";
+    case "album":
+      return "Photo Album";
+    case "profile":
+      return "Profile";
+    case "profile_picture":
+      return "Profile Picture";
+    case "cover_photo":
+      return "Cover Photo";
   }
 }

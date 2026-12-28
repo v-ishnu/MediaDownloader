@@ -17,7 +17,8 @@ import {
 import { ApiError, fetchJobStatus, resolveApiUrl, startMediaDownload } from "@/lib/api";
 import { formatBytes, formatDuration } from "@/lib/format";
 import { getContentTypeLabel } from "@/lib/platform";
-import type { ConversionType, InspectResponse, JobStatusResponse } from "@/types/media";
+import type { CarouselItem, ConversionType, InspectResponse, JobStatusResponse } from "@/types/media";
+import { ImageMediaResults } from "./ImageMediaResults";
 import { PlatformBadge } from "./PlatformBadge";
 
 interface MediaResultsProps {
@@ -29,15 +30,31 @@ const CONVERSION_LABELS: Record<ConversionType, string> = {
   mp4: "MP4 Video",
   mp3: "MP3 Audio",
   original: "Original",
+  zip: "ZIP Archive",
 };
 
 export function MediaResults({ media, onReset }: MediaResultsProps) {
+  if (media.is_image_only && media.images && media.images.length > 0) {
+    return <ImageMediaResults media={media} onReset={onReset} />;
+  }
+  const carouselItems = useMemo<CarouselItem[]>(
+    () => (media.is_carousel && media.media_items && media.media_items.length > 1 ? media.media_items : []),
+    [media.is_carousel, media.media_items]
+  );
+  const [selectedItemIndex, setSelectedItemIndex] = useState<number>(0);
+  const activeItem = carouselItems.length > 0 ? (carouselItems[selectedItemIndex] ?? carouselItems[0]) : null;
+
+  const activeFormats = activeItem ? activeItem.formats : media.formats;
+  const activeResolutions = activeItem ? activeItem.resolutions : media.resolutions;
+  const activeAudioOptions = activeItem ? activeItem.audio_options : media.audio_options;
+  const activeConversions = activeItem ? activeItem.available_conversions : media.available_conversions;
+
   const availableTabs = useMemo<ConversionType[]>(() => {
-    if (media.available_conversions.length > 0) {
-      return media.available_conversions;
+    if (activeConversions.length > 0) {
+      return activeConversions;
     }
     return ["original"];
-  }, [media.available_conversions]);
+  }, [activeConversions]);
 
   const [activeTab, setActiveTab] = useState<ConversionType>(availableTabs[0]);
   const [selectedFormatId, setSelectedFormatId] = useState<string | null>(null);
@@ -47,7 +64,12 @@ export function MediaResults({ media, onReset }: MediaResultsProps) {
   const pollTimerRef = useRef<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
-  // Sync tab + default real format whenever a new media item is inspected
+  // Reset carousel selection when a new media item is inspected
+  useEffect(() => {
+    setSelectedItemIndex(0);
+  }, [media]);
+
+  // Sync tab + default real format whenever a new media item or carousel item is selected
   useEffect(() => {
     const initialTab = availableTabs[0];
     setActiveTab(initialTab);
@@ -56,13 +78,13 @@ export function MediaResults({ media, onReset }: MediaResultsProps) {
     setSubmitting(false);
 
     if (initialTab === "mp4") {
-      setSelectedFormatId(media.resolutions[0]?.best_format_id ?? media.formats.find((f) => f.media_kind === "video")?.format_id ?? null);
+      setSelectedFormatId(activeResolutions[0]?.best_format_id ?? activeFormats.find((f) => f.media_kind === "video")?.format_id ?? null);
     } else if (initialTab === "mp3") {
-      setSelectedFormatId(media.audio_options.find((a) => a.conversion === "mp3")?.format_id ?? media.audio_options[0]?.format_id ?? null);
+      setSelectedFormatId(activeAudioOptions.find((a) => a.conversion === "mp3")?.format_id ?? activeAudioOptions[0]?.format_id ?? null);
     } else {
-      setSelectedFormatId(media.formats[0]?.format_id ?? null);
+      setSelectedFormatId(activeFormats[0]?.format_id ?? null);
     }
-  }, [media, availableTabs]);
+  }, [media, selectedItemIndex, availableTabs, activeResolutions, activeFormats, activeAudioOptions]);
 
   // Select a sensible default format when user switches tabs
   const handleTabChange = (tab: ConversionType) => {
@@ -71,18 +93,18 @@ export function MediaResults({ media, onReset }: MediaResultsProps) {
     setJob(null);
     if (tab === "mp4") {
       setSelectedFormatId(
-        media.resolutions[0]?.best_format_id ??
-          media.formats.find((f) => f.media_kind === "video")?.format_id ??
+        activeResolutions[0]?.best_format_id ??
+          activeFormats.find((f) => f.media_kind === "video")?.format_id ??
           null
       );
     } else if (tab === "mp3") {
       setSelectedFormatId(
-        media.audio_options.find((a) => a.conversion === "mp3")?.format_id ??
-          media.audio_options[0]?.format_id ??
+        activeAudioOptions.find((a) => a.conversion === "mp3")?.format_id ??
+          activeAudioOptions[0]?.format_id ??
           null
       );
     } else {
-      setSelectedFormatId(media.formats[0]?.format_id ?? null);
+      setSelectedFormatId(activeFormats[0]?.format_id ?? null);
     }
   };
 
@@ -143,6 +165,7 @@ export function MediaResults({ media, onReset }: MediaResultsProps) {
         url: media.source_url,
         format_id: selectedFormatId,
         conversion: activeTab,
+        item_index: activeItem ? activeItem.index : null,
       });
       setJob({
         job_id: created.job_id,
@@ -179,14 +202,15 @@ export function MediaResults({ media, onReset }: MediaResultsProps) {
         job.status === "downloading" ||
         job.status === "processing"));
 
-  const thumbnailSrc = media.thumbnail?.url ? resolveApiUrl(media.thumbnail.url) : null;
+  const activeThumb = activeItem?.thumbnail ?? media.thumbnail;
+  const thumbnailSrc = activeThumb?.url ? resolveApiUrl(activeThumb.url) : null;
   const thumbnailDownloadSrc = thumbnailSrc
     ? `${thumbnailSrc}${thumbnailSrc.includes("?") ? "&" : "?"}download=true`
     : null;
-  const durationLabel = formatDuration(media.duration_seconds);
+  const durationLabel = formatDuration(activeItem ? activeItem.duration_seconds : media.duration_seconds);
 
-  const mp3Options = media.audio_options.filter((opt) => opt.conversion === "mp3");
-  const originalOptions = media.formats;
+  const mp3Options = activeAudioOptions.filter((opt) => opt.conversion === "mp3");
+  const originalOptions = activeFormats;
 
   return (
     <section
@@ -252,10 +276,44 @@ export function MediaResults({ media, onReset }: MediaResultsProps) {
           </div>
 
           <h2 className="mt-3 text-lg font-semibold leading-snug text-zinc-900 sm:text-xl">
-            {media.title}
+            {activeItem ? activeItem.title : media.title}
           </h2>
           {media.uploader ? (
             <p className="mt-1 truncate text-sm text-zinc-500">{media.uploader}</p>
+          ) : null}
+
+          {media.watermark_free === true ? (
+            <p className="mt-1.5 inline-flex w-fit items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+              Source reports non-watermarked stream
+            </p>
+          ) : null}
+
+          {carouselItems.length > 0 ? (
+            <div className="mt-4">
+              <p className="mb-2 text-xs font-medium text-zinc-600">
+                Carousel items ({carouselItems.length})
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {carouselItems.map((item) => {
+                  const isCurrent = item.index === selectedItemIndex;
+                  return (
+                    <button
+                      key={item.index}
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => setSelectedItemIndex(item.index)}
+                      className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+                        isCurrent
+                          ? "border-zinc-900 bg-zinc-900 text-white"
+                          : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
+                      } disabled:opacity-60`}
+                    >
+                      #{item.index + 1} · {getContentTypeLabel(item.content_type)}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           ) : null}
 
           {media.warnings.length > 0 ? (
@@ -294,9 +352,9 @@ export function MediaResults({ media, onReset }: MediaResultsProps) {
           {/* Available real formats for selected tab */}
           <div className="mt-4 space-y-2">
             {activeTab === "mp4" ? (
-              media.resolutions.length > 0 ? (
+              activeResolutions.length > 0 ? (
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {media.resolutions.map((res) => {
+                  {activeResolutions.map((res) => {
                     const selected = selectedFormatId === res.best_format_id;
                     const sizeText = formatBytes(res.filesize_bytes, res.filesize_approx);
                     return (
@@ -342,7 +400,7 @@ export function MediaResults({ media, onReset }: MediaResultsProps) {
               )
             ) : activeTab === "mp3" ? (
               <div className="space-y-2">
-                {(mp3Options.length > 0 ? mp3Options : media.audio_options).map((opt) => {
+                {(mp3Options.length > 0 ? mp3Options : activeAudioOptions).map((opt) => {
                   const selected = selectedFormatId === opt.format_id;
                   const sizeText = formatBytes(opt.filesize_bytes, opt.filesize_approx);
                   return (
@@ -469,7 +527,7 @@ export function MediaResults({ media, onReset }: MediaResultsProps) {
               <button
                 type="button"
                 onClick={handleStartDownload}
-                disabled={isBusy || media.formats.length === 0}
+                disabled={isBusy || activeFormats.length === 0}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isBusy ? (

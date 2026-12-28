@@ -19,22 +19,32 @@ const PLATFORMS: Array<{
   },
   {
     platform: "facebook",
-    description: "Save public Facebook videos, Reels, and accessible post media in real source formats.",
+    description: "Save public Facebook videos, Reels, and supported share links in real source formats.",
     capabilities: [
-      "Facebook Video Downloader",
+      "Facebook Video & Watch Links",
       "Facebook Reels Downloader",
-      "Facebook Post Media",
+      "Share & fb.watch Resolution",
       "Facebook to MP4 & MP3",
     ],
   },
   {
     platform: "instagram",
-    description: "Extract publicly accessible Instagram Reels, post media, and audio when allowed.",
+    description: "Extract publicly accessible Instagram Reels, video posts, and carousels when allowed.",
     capabilities: [
       "Instagram Reels Downloader",
-      "Instagram Post Media",
-      "Instagram Audio Extraction",
-      "Instagram Reels to MP4 & MP3",
+      "Accessible Post & Carousel Media",
+      "Audio Extraction from Reels",
+      "Instagram to MP4 & MP3",
+    ],
+  },
+  {
+    platform: "tiktok",
+    description: "Inspect and download publicly accessible TikTok videos, short links, and audio tracks.",
+    capabilities: [
+      "TikTok Video Downloader",
+      "vm.tiktok & vt.tiktok Links",
+      "Thumbnail Preview & Save",
+      "TikTok to MP4 & MP3",
     ],
   },
 ];
@@ -51,7 +61,7 @@ export function PlatformCards() {
         </p>
       </div>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-3">
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {PLATFORMS.map((item) => (
           <div
             key={item.platform}
@@ -63,8 +73,8 @@ export function PlatformCards() {
             <p className="mt-4 text-sm leading-relaxed text-zinc-600">{item.description}</p>
             <ul className="mt-5 space-y-2.5 text-sm text-zinc-800">
               {item.capabilities.map((cap) => (
-                <li key={cap} className="flex items-center gap-2">
-                  <Check className="h-4 w-4 shrink-0 text-emerald-600" />
+                <li key={cap} className="flex items-start gap-2">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
                   <span>{cap}</span>
                 </li>
               ))}

@@ -67,6 +67,9 @@ def guess_mime_type(path: Path, fallback: str = "application/octet-stream") -> s
         ".jpeg": "image/jpeg",
         ".png": "image/png",
         ".webp": "image/webp",
+        ".gif": "image/gif",
+        ".avif": "image/avif",
+        ".zip": "application/zip",
     }
     if ext in explicit:
         return explicit[ext]

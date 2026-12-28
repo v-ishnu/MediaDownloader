@@ -3,7 +3,7 @@ const STEPS = [
     step: "01",
     title: "Paste a public URL",
     description:
-      "Copy any supported YouTube, Facebook, or Instagram link. Platform and content type are detected automatically.",
+      "Copy any supported YouTube, Facebook, Instagram, or TikTok link. Platform and content type are detected automatically.",
   },
   {
     step: "02",

@@ -22,12 +22,96 @@ _YT_WATCH_RE = re.compile(r"^/(watch|live|embed|v)(/|$)", re.IGNORECASE)
 
 _FB_REELS_RE = re.compile(r"^/reel(s)?/([A-Za-z0-9_-]+)", re.IGNORECASE)
 _FB_VIDEO_RE = re.compile(r"^/(watch|video\.php|[^/]+/videos/\d+|share/v/|share/r/)", re.IGNORECASE)
-_FB_POST_RE = re.compile(r"^/([^/]+/posts/|permalink\.php|story\.php|photo(\.php|/)|share/p/)", re.IGNORECASE)
+_FB_COVER_RE = re.compile(r"^/([^/]+/cover|cover\.php)(/|$)", re.IGNORECASE)
+_FB_PROFILE_PIC_RE = re.compile(r"^/([^/]+/picture|profile/picture)(/|$)", re.IGNORECASE)
+_FB_ALBUM_RE = re.compile(r"^/(media/set/?|[^/]+/media/set/?|[^/]+/albums?/\d+|[^/]+/photos/?$)", re.IGNORECASE)
+_FB_IMAGE_RE = re.compile(r"^/(photo(\.php|/)|[^/]+/photos/)", re.IGNORECASE)
+_FB_POST_RE = re.compile(r"^/([^/]+/posts/|permalink\.php|story\.php|share/p/)", re.IGNORECASE)
+_FB_PROFILE_PHP_RE = re.compile(r"^/profile\.php$", re.IGNORECASE)
+_FB_SINGLE_SEG_RE = re.compile(r"^/([A-Za-z0-9._-]{2,100})/?$")
+_FB_RESERVED_PATHS = frozenset(
+    {
+        "watch",
+        "reel",
+        "reels",
+        "video.php",
+        "photo",
+        "photo.php",
+        "photos",
+        "share",
+        "login",
+        "login.php",
+        "recover",
+        "checkpoint",
+        "help",
+        "policies",
+        "privacy",
+        "terms",
+        "settings",
+        "marketplace",
+        "groups",
+        "events",
+        "gaming",
+        "friends",
+        "memories",
+        "messages",
+        "notifications",
+        "bookmarks",
+        "pages",
+        "ads",
+        "business",
+        "stories",
+        "media",
+        "permalink.php",
+        "story.php",
+        "profile.php",
+        "sharer",
+        "sharer.php",
+    }
+)
 
 _IG_REEL_RE = re.compile(r"^/(reel|reels)/([A-Za-z0-9_-]+)", re.IGNORECASE)
+_IG_SHARE_REEL_RE = re.compile(r"^/share/reel/([A-Za-z0-9_-]+)", re.IGNORECASE)
+_IG_SHARE_POST_RE = re.compile(r"^/share/p/([A-Za-z0-9_-]+)", re.IGNORECASE)
 _IG_POST_RE = re.compile(r"^/p/([A-Za-z0-9_-]+)", re.IGNORECASE)
 _IG_AUDIO_RE = re.compile(r"^/reels/audio/([0-9]+)", re.IGNORECASE)
 _IG_TV_RE = re.compile(r"^/tv/([A-Za-z0-9_-]+)", re.IGNORECASE)
+_IG_PROFILE_RE = re.compile(r"^/([A-Za-z0-9._]{1,64})/?$")
+_IG_RESERVED_PATHS = frozenset(
+    {
+        "p",
+        "reel",
+        "reels",
+        "tv",
+        "share",
+        "stories",
+        "explore",
+        "accounts",
+        "direct",
+        "about",
+        "help",
+        "legal",
+        "privacy",
+        "terms",
+        "press",
+        "api",
+        "developer",
+        "developers",
+        "directory",
+        "topics",
+        "tags",
+        "locations",
+        "audio",
+        "settings",
+        "login",
+        "challenge",
+    }
+)
+
+_TT_PHOTO_RE = re.compile(r"^/(@[^/]+/)?photo/(\d+)", re.IGNORECASE)
+_TT_VIDEO_RE = re.compile(r"^/(@[^/]+/video/|video/|share/video/|embed/|v/|t/)", re.IGNORECASE)
+_TT_AUDIO_RE = re.compile(r"^/music/", re.IGNORECASE)
+_TT_PROFILE_RE = re.compile(r"^/@([A-Za-z0-9._]{1,64})/?$")
 
 
 def detect_platform(url: str) -> Platform:
@@ -37,7 +121,7 @@ def detect_platform(url: str) -> Platform:
         if host in allowed_hosts:
             return Platform(platform_key)
     raise UnsupportedPlatformError(
-        "Unsupported platform. Please submit a public YouTube, Facebook, or Instagram URL."
+        "Unsupported platform. Please submit a public YouTube, Facebook, Instagram, or TikTok URL."
     )
 
 
@@ -57,24 +141,51 @@ def detect_content_type(platform: Platform, url: str) -> ContentType:
         return ContentType.VIDEO
 
     if platform == Platform.FACEBOOK:
-        if _FB_REELS_RE.match(path) or path.startswith("/share/r/"):
+        if _FB_REELS_RE.match(path) or path.lower().startswith("/share/r/"):
             return ContentType.REEL
+        if _FB_COVER_RE.match(path):
+            return ContentType.COVER_PHOTO
+        if _FB_PROFILE_PIC_RE.match(path):
+            return ContentType.PROFILE_PICTURE
+        if _FB_ALBUM_RE.match(path) or ("set" in query and path.lower().startswith("/media/set")):
+            return ContentType.ALBUM
+        if _FB_IMAGE_RE.match(path):
+            return ContentType.IMAGE
         if host == "fb.watch" or _FB_VIDEO_RE.match(path) or "v" in query:
             return ContentType.VIDEO
         if _FB_POST_RE.match(path):
             return ContentType.POST
+        if _FB_PROFILE_PHP_RE.match(path) and "id" in query:
+            return ContentType.PROFILE
+        m_fb_profile = _FB_SINGLE_SEG_RE.match(path)
+        if m_fb_profile and m_fb_profile.group(1).lower() not in _FB_RESERVED_PATHS:
+            return ContentType.PROFILE
         return ContentType.VIDEO
 
     if platform == Platform.INSTAGRAM:
         if _IG_AUDIO_RE.match(path):
             return ContentType.AUDIO
-        if _IG_REEL_RE.match(path):
+        if _IG_REEL_RE.match(path) or _IG_SHARE_REEL_RE.match(path):
             return ContentType.REEL
-        if _IG_POST_RE.match(path):
+        if _IG_POST_RE.match(path) or _IG_SHARE_POST_RE.match(path):
             return ContentType.POST
         if _IG_TV_RE.match(path):
             return ContentType.VIDEO
+        m_ig_profile = _IG_PROFILE_RE.match(path)
+        if m_ig_profile and m_ig_profile.group(1).lower() not in _IG_RESERVED_PATHS:
+            return ContentType.PROFILE
         return ContentType.POST
+
+    if platform == Platform.TIKTOK:
+        if _TT_PHOTO_RE.match(path):
+            return ContentType.IMAGE
+        if _TT_AUDIO_RE.match(path):
+            return ContentType.AUDIO
+        if _TT_PROFILE_RE.match(path):
+            return ContentType.PROFILE
+        if host in {"vm.tiktok.com", "vt.tiktok.com"} or _TT_VIDEO_RE.match(path):
+            return ContentType.VIDEO
+        return ContentType.VIDEO
 
     return ContentType.VIDEO
 

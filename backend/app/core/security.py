@@ -5,13 +5,14 @@ import ipaddress
 import socket
 import time
 from collections import defaultdict, deque
-from typing import Deque, Dict, Iterable, List, Optional, Tuple
+from typing import Deque, Dict, FrozenSet, Iterable, List, Optional, Tuple
 from urllib.parse import urlparse
 
+import httpx
 from fastapi import Request
 
 from app.config import Settings
-from app.core.errors import RateLimitExceededError, SecurityBlockError
+from app.core.errors import AccessRestrictedError, RateLimitExceededError, SecurityBlockError
 from app.utils.validators import is_allowed_thumbnail_host, validate_url_syntax
 
 
@@ -89,6 +90,76 @@ async def validate_public_url(
     loop = asyncio.get_running_loop()
     resolved_ips = await loop.run_in_executor(None, resolve_and_validate_host, hostname, port)
     return normalized_url, hostname, resolved_ips
+
+
+async def resolve_safe_share_redirect(
+    raw_url: str,
+    *,
+    allowed_hosts: FrozenSet[str],
+    max_redirects: int = 5,
+    timeout: float = 10.0,
+) -> str:
+    """
+    Safely resolve public short/share URL redirects (e.g. fb.watch, facebook.com/share/*,
+    instagram.com/share/*, vm.tiktok.com, vt.tiktok.com) without blindly following
+    arbitrary redirects. Validates scheme, domain allowlist, and public DNS resolution
+    on every single hop.
+    """
+    current_url = raw_url
+    async with httpx.AsyncClient(
+        timeout=httpx.Timeout(timeout, connect=5.0),
+        follow_redirects=False,
+        headers={
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9",
+        },
+    ) as client:
+        for _ in range(max_redirects):
+            normalized, hostname, _ips = await validate_public_url(
+                current_url,
+                allow_thumbnail_cdn=False,
+            )
+            if hostname not in allowed_hosts:
+                raise SecurityBlockError(
+                    "Redirect destination is outside the permitted platform domains."
+                )
+
+            try:
+                resp = await client.head(normalized)
+                if resp.status_code in {405, 403, 400}:
+                    resp = await client.get(normalized)
+            except httpx.HTTPError:
+                # If the share endpoint cannot be pre-resolved, fall back to the validated URL
+                return normalized
+
+            if resp.status_code not in {301, 302, 303, 307, 308}:
+                return normalized
+
+            location = resp.headers.get("location")
+            if not location:
+                return normalized
+
+            next_url = str(resp.url.join(location))
+            next_parsed = urlparse(next_url)
+            next_host = (next_parsed.hostname or "").lower().rstrip(".")
+            next_path = (next_parsed.path or "").lower()
+
+            if next_path.startswith(("/login", "/accounts/login", "/checkpoint/")):
+                raise AccessRestrictedError(
+                    "This link redirects to a login or verification page. Only publicly accessible content is supported."
+                )
+
+            if next_host not in allowed_hosts:
+                raise SecurityBlockError(
+                    "Share URL redirected to a domain outside the permitted platform allowlist."
+                )
+
+            next_norm, _nh, _nips = await validate_public_url(next_url, allow_thumbnail_cdn=False)
+            if next_norm == normalized:
+                return normalized
+            current_url = next_norm
+
+    return current_url
 
 
 def _ip_in_networks(ip_str: str, networks: Iterable[ipaddress.IPv4Network | ipaddress.IPv6Network]) -> bool:

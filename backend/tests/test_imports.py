@@ -16,6 +16,7 @@ def test_app_package_imports_cleanly() -> None:
         "app.extractors.youtube",
         "app.extractors.facebook",
         "app.extractors.instagram",
+        "app.extractors.tiktok",
         "app.api.routes.inspect",
         "app.api.routes.download",
         "app.api.routes.thumbnail",

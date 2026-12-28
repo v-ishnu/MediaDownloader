@@ -40,6 +40,15 @@ PLATFORM_ALLOWED_HOSTS: dict[str, FrozenSet[str]] = {
             "m.instagram.com",
         }
     ),
+    "tiktok": frozenset(
+        {
+            "tiktok.com",
+            "www.tiktok.com",
+            "m.tiktok.com",
+            "vm.tiktok.com",
+            "vt.tiktok.com",
+        }
+    ),
 }
 
 # Strict CDN suffix allowlist for server-side thumbnail fetching
@@ -56,6 +65,15 @@ THUMBNAIL_ALLOWED_HOST_SUFFIXES: Tuple[str, ...] = (
     "cdninstagram.com",
     ".instagram.com",
     "instagram.com",
+    ".tiktokcdn.com",
+    "tiktokcdn.com",
+    ".tiktokcdn-us.com",
+    ".tiktokcdn-eu.com",
+    ".byteoversea.com",
+    ".ibytedtos.com",
+    ".muscdn.com",
+    ".ttwstatic.com",
+    ".tiktokv.com",
 )
 
 _WHITESPACE_CONTROL_RE = re.compile(r"[\x00-\x1f\x7f\s]")
@@ -114,7 +132,7 @@ def validate_url_syntax(raw_url: str, *, allow_any_public_host: bool = False) ->
 
     if not allow_any_public_host and not is_allowed_platform_host(hostname):
         raise InvalidURLError(
-            "Unsupported domain. Only public YouTube, Facebook, and Instagram URLs are supported."
+            "Unsupported domain. Only public YouTube, Facebook, Instagram, and TikTok URLs are supported."
         )
 
     # Upgrade to clean canonical netloc without credentials

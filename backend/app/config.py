@@ -39,6 +39,10 @@ class Settings(BaseSettings):
     max_file_size_mb: int = Field(default=2048, ge=1, le=10240)
     max_duration_seconds: int = Field(default=7200, ge=30, le=21600)
     max_thumbnail_size_mb: int = Field(default=10, ge=1, le=50)
+    max_image_size_mb: int = Field(default=25, ge=1, le=100)
+    max_image_count: int = Field(default=30, ge=1, le=100)
+    max_zip_size_mb: int = Field(default=150, ge=10, le=1024)
+    image_download_timeout_seconds: int = Field(default=20, ge=5, le=120)
     inspect_timeout_seconds: int = Field(default=35, ge=5, le=120)
     download_timeout_seconds: int = Field(default=300, ge=30, le=1800)
     ffmpeg_timeout_seconds: int = Field(default=180, ge=15, le=900)
@@ -67,6 +71,14 @@ class Settings(BaseSettings):
     @property
     def max_thumbnail_size_bytes(self) -> int:
         return self.max_thumbnail_size_mb * 1024 * 1024
+
+    @property
+    def max_image_size_bytes(self) -> int:
+        return self.max_image_size_mb * 1024 * 1024
+
+    @property
+    def max_zip_size_bytes(self) -> int:
+        return self.max_zip_size_mb * 1024 * 1024
 
     @property
     def cors_origins(self) -> List[str]:

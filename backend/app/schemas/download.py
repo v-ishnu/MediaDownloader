@@ -28,7 +28,18 @@ class DownloadRequest(BaseModel):
     )
     conversion: ConversionType = Field(
         default=ConversionType.ORIGINAL,
-        description="Desired output conversion: original, mp4, or mp3.",
+        description="Desired output conversion: original, mp4, mp3, or zip.",
+    )
+    item_index: Optional[int] = Field(
+        default=None,
+        ge=0,
+        le=100,
+        description="Optional 0-based entry index for carousel/album/multi-image posts.",
+    )
+    image_role: Optional[str] = Field(
+        default=None,
+        max_length=32,
+        description="Optional profile media selector: 'avatar' or 'cover'.",
     )
 
 
