@@ -1,0 +1,51 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mediaflow-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env.example
+    environment:
+      TEMP_DIR: /app/temp
+      TRUSTED_PROXIES: 127.0.0.1,::1,172.16.0.0/12
+      ALLOWED_ORIGINS: http://localhost,http://localhost:3000
+    volumes:
+      - mediaflow_temp:/app/temp
+    expose:
+      - "8000"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: mediaflow-frontend
+    restart: unless-stopped
+    environment:
+      BACKEND_INTERNAL_URL: http://backend:8000
+    depends_on:
+      - backend
+    expose:
+      - "3000"
+    security_opt:
+      - no-new-privileges:true
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: mediaflow-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./deploy/nginx/mediaflow.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - frontend
+      - backend
+
+volumes:
+  mediaflow_temp:

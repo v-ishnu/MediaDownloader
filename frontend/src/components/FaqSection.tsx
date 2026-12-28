@@ -1,0 +1,74 @@
+"use client";
+
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+
+const FAQS = [
+  {
+    question: "Do I need an account or login?",
+    answer:
+      "No. MediaFlow is completely public. You never need to create an account, log in, or provide platform credentials. IP-based rate limiting keeps the service responsive for everyone.",
+  },
+  {
+    question: "Why aren't certain private or restricted links available?",
+    answer:
+      "Only publicly accessible media is supported. MediaFlow does not bypass authentication, private-account settings, age gates, regional blocks, or DRM protections.",
+  },
+  {
+    question: "Why do different videos show different resolutions?",
+    answer:
+      "We never hardcode or fabricate quality options. You only see the exact resolutions, containers, and audio tracks reported by the source media.",
+  },
+  {
+    question: "How long are downloaded files kept on the server?",
+    answer:
+      "Generated media files and cached thumbnails are stored temporarily with opaque random tokens and automatically deleted after their short expiry window.",
+  },
+  {
+    question: "Can I extract just the audio as MP3?",
+    answer:
+      "Yes. When the source provides an audio stream, you can select the MP3 Audio tab to convert it with FFmpeg and stream the resulting MP3 file.",
+  },
+];
+
+export function FaqSection() {
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+
+  return (
+    <section id="faq" className="border-t border-zinc-200/70 bg-zinc-50/70">
+      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20">
+        <h2 className="text-center text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl">
+          Frequently asked questions
+        </h2>
+
+        <div className="mt-8 divide-y divide-zinc-200 overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+          {FAQS.map((item, idx) => {
+            const isOpen = openIndex === idx;
+            return (
+              <div key={item.question}>
+                <button
+                  type="button"
+                  onClick={() => setOpenIndex(isOpen ? null : idx)}
+                  aria-expanded={isOpen}
+                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-50 sm:text-[15px]"
+                >
+                  <span>{item.question}</span>
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform ${
+                      isOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                {isOpen ? (
+                  <div className="px-5 pb-4 text-sm leading-relaxed text-zinc-600">
+                    {item.answer}
+                  </div>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

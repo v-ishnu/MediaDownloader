@@ -1,0 +1,77 @@
+import { Check } from "lucide-react";
+import { PlatformBadge } from "./PlatformBadge";
+import type { Platform } from "@/types/media";
+
+const PLATFORMS: Array<{
+  platform: Platform;
+  description: string;
+  capabilities: string[];
+}> = [
+  {
+    platform: "youtube",
+    description: "Inspect and download publicly available videos, Shorts, thumbnails, and audio tracks.",
+    capabilities: [
+      "YouTube Video Downloader",
+      "YouTube Shorts Downloader",
+      "YouTube Thumbnail Downloader",
+      "YouTube to MP4 & MP3",
+    ],
+  },
+  {
+    platform: "facebook",
+    description: "Save public Facebook videos, Reels, and accessible post media in real source formats.",
+    capabilities: [
+      "Facebook Video Downloader",
+      "Facebook Reels Downloader",
+      "Facebook Post Media",
+      "Facebook to MP4 & MP3",
+    ],
+  },
+  {
+    platform: "instagram",
+    description: "Extract publicly accessible Instagram Reels, post media, and audio when allowed.",
+    capabilities: [
+      "Instagram Reels Downloader",
+      "Instagram Post Media",
+      "Instagram Audio Extraction",
+      "Instagram Reels to MP4 & MP3",
+    ],
+  },
+];
+
+export function PlatformCards() {
+  return (
+    <section id="platforms" className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+      <div className="max-w-xl">
+        <h2 className="text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl">
+          Supported platforms
+        </h2>
+        <p className="mt-2 text-sm text-zinc-600 sm:text-base">
+          Powered by a single unified Python extraction engine with shared FFmpeg conversion.
+        </p>
+      </div>
+
+      <div className="mt-8 grid gap-4 md:grid-cols-3">
+        {PLATFORMS.map((item) => (
+          <div
+            key={item.platform}
+            className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xs"
+          >
+            <div>
+              <PlatformBadge platform={item.platform} size="md" />
+            </div>
+            <p className="mt-4 text-sm leading-relaxed text-zinc-600">{item.description}</p>
+            <ul className="mt-5 space-y-2.5 text-sm text-zinc-800">
+              {item.capabilities.map((cap) => (
+                <li key={cap} className="flex items-center gap-2">
+                  <Check className="h-4 w-4 shrink-0 text-emerald-600" />
+                  <span>{cap}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

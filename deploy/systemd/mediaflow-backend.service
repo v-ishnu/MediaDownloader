@@ -1,0 +1,20 @@
+[Unit]
+Description=MediaFlow Unified FastAPI Backend
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/mediaflow/backend
+EnvironmentFile=/opt/mediaflow/backend/.env
+ExecStart=/opt/mediaflow/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/mediaflow/backend/temp
+
+[Install]
+WantedBy=multi-user.target
