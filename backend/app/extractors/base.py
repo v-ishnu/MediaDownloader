@@ -152,9 +152,9 @@ class BasePlatformExtractor(ABC):
             "ignoreerrors": False,
             "cachedir": False,
             "socket_timeout": socket_timeout,
-            "retries": 2,
+            "retries": 1,
             "fragment_retries": 2,
-            "extractor_retries": 2,
+            "extractor_retries": 1,
             "max_filesize": self.max_file_size_bytes,
             "skip_download": True,
             "color": "no_color",
@@ -174,9 +174,67 @@ class BasePlatformExtractor(ABC):
         msg = str(exc)
         low = msg.lower()
         diagnostics = self.extraction_diagnostics()
+        exc_class = type(exc).__name__
+
+        # 1. Explicit bot-verification check (must run BEFORE generic "sign in" / "private" checks)
+        if any(
+            k in low
+            for k in (
+                "sign in to confirm you're not a bot",
+                "sign in to confirm you\u2019re not a bot",
+                "confirm you're not a bot",
+                "confirm you\u2019re not a bot",
+                "not a bot",
+            )
+        ):
+            logger.warning(
+                "Extraction failure [%s] category=platform_bot_verification exc=%s retryable=False "
+                "yt_dlp=%s deno=%s ejs=%s ffmpeg=%s error=%s",
+                self.platform.value,
+                exc_class,
+                diagnostics["yt_dlp_version"],
+                bool(diagnostics["deno_path"]),
+                diagnostics["ejs_available"],
+                diagnostics["ffmpeg_available"],
+                msg[:300],
+            )
+            message = (
+                "YouTube is requesting additional verification for this video from the current server. "
+                "This video cannot be processed automatically right now. Please try again later."
+                if self.platform == Platform.YOUTUBE
+                else f"{self.platform.value.title()} is requesting additional verification from the current server. Please try again later."
+            )
+            return ExtractionError(
+                message,
+                status_code=502,
+                code="platform_bot_verification",
+                details=msg[:300] if msg else None,
+            )
+
+        # 2. Explicit upstream rate limiting
+        if any(k in low for k in ("http error 429", "too many requests", "rate limit", "rate-limit")):
+            logger.warning(
+                "Extraction failure [%s] category=platform_rate_limited exc=%s retryable=True "
+                "yt_dlp=%s deno=%s ejs=%s ffmpeg=%s error=%s",
+                self.platform.value,
+                exc_class,
+                diagnostics["yt_dlp_version"],
+                bool(diagnostics["deno_path"]),
+                diagnostics["ejs_available"],
+                diagnostics["ffmpeg_available"],
+                msg[:300],
+            )
+            return ExtractionError(
+                f"{self.platform.value.title()} temporarily rate-limited requests from this server. Please try again later.",
+                status_code=429,
+                code="platform_rate_limited",
+                details=msg[:300] if msg else None,
+            )
+
         logger.warning(
-            "Extraction failure [%s] yt_dlp=%s deno=%s ejs=%s ffmpeg=%s error=%s",
+            "Extraction failure [%s] exc=%s yt_dlp=%s deno=%s ejs=%s ffmpeg=%s error=%s",
             self.platform.value,
+            exc_class,
             diagnostics["yt_dlp_version"],
             bool(diagnostics["deno_path"]),
             diagnostics["ejs_available"],

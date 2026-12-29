@@ -57,6 +57,30 @@ def test_extraction_diagnostics_shape() -> None:
             "upstream_page_reload",
         ),
         (
+            "ERROR: [youtube] xw4ko4WuI0Y: Sign in to confirm you're not a bot. This helps protect our community.",
+            ExtractionError,
+            502,
+            "platform_bot_verification",
+        ),
+        (
+            "ERROR: [youtube] xw4ko4WuI0Y: Sign in to confirm you\u2019re not a bot. This helps protect our community.",
+            ExtractionError,
+            502,
+            "platform_bot_verification",
+        ),
+        (
+            "ERROR: HTTP Error 429: Too Many Requests",
+            ExtractionError,
+            429,
+            "platform_rate_limited",
+        ),
+        (
+            "ERROR: Join this channel to get access to members-only content.",
+            AccessRestrictedError,
+            403,
+            "access_restricted",
+        ),
+        (
             "ERROR: Private video. Sign in if you've been granted access.",
             AccessRestrictedError,
             403,
